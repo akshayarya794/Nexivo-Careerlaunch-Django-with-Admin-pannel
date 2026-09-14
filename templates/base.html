@@ -60,6 +60,7 @@
                 {% if user.is_authenticated %}
                 <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 transition-colors">Dashboard</a>
                 <a href="{% url 'internships:internship_home' %}" class="hover:text-indigo-600 transition-colors">Internship</a>
+                <a href="{% url 'live_classes:live_class_list' %}" class="hover:text-indigo-600 transition-colors">Live Classes</a>
                 <a href="{% url 'domains:progress' %}" class="hover:text-indigo-600 transition-colors">My Progress</a>
                 <a href="{% url 'payments:payment_history' %}" class="hover:text-indigo-600 transition-colors">My Billings</a>
                 {% if user.is_staff or user.is_superuser %}
@@ -88,7 +89,7 @@
             <!-- Mobile Hamburger Button -->
             <div class="flex items-center sm:hidden">
                 <button type="button" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
             </div>
         </div>
@@ -101,6 +102,7 @@
             {% if user.is_authenticated %}
                 <a href="{% url 'dashboard' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Dashboard</a>
                 <a href="{% url 'internships:internship_home' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Internship</a>
+                <a href="{% url 'live_classes:live_class_list' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Live Classes</a>
                 <a href="{% url 'domains:progress' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">My Progress</a>
                 <a href="{% url 'payments:payment_history' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">My Billings</a>
                 {% if user.is_staff or user.is_superuser %}

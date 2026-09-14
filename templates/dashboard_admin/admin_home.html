@@ -19,6 +19,9 @@
             <a href="{% url 'dashboard_admin:submission_queue' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 shadow-xs transition-all">
                 Pending Reviews ({{ pending_submissions }})
             </a>
+            <a href="{% url 'dashboard_admin:live_class_create' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 shadow-xs transition-all">
+                + Schedule Live Class
+            </a>
             <a href="{% url 'dashboard_admin:internship_create' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all">
                 + Create Program
             </a>
@@ -26,7 +29,7 @@
     </div>
 
     <!-- KPI Metric Cards Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
         <!-- Programs -->
         <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Internship Programs</span>
@@ -39,12 +42,24 @@
             </a>
         </div>
 
+        <!-- Live Classes -->
+        <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Live Classes</span>
+            <div class="mt-4 flex items-baseline space-x-2">
+                <span class="text-3xl font-black text-slate-900">{{ total_live_classes }}</span>
+                <span class="text-xs text-indigo-600 font-semibold">({{ upcoming_live_classes }} upcoming)</span>
+            </div>
+            <a href="{% url 'dashboard_admin:live_class_list' %}" class="text-xs font-semibold text-indigo-600 hover:underline mt-3 inline-block">
+                Manage sessions →
+            </a>
+        </div>
+
         <!-- Tasks -->
         <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Weekly Tasks</span>
             <div class="mt-4 flex items-baseline space-x-2">
                 <span class="text-3xl font-black text-slate-900">{{ total_tasks }}</span>
-                <span class="text-xs text-slate-400 font-medium">deliverables</span>
+                <span class="text-xs text-slate-400 font-medium">tasks</span>
             </div>
             <p class="text-xs text-slate-400 mt-3">Across all domains</p>
         </div>

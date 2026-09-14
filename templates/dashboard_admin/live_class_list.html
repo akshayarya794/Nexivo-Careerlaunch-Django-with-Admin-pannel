@@ -1,0 +1,172 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}Manage Live Classes — Naxivo Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Live Masterclasses & Mentorship
+            </h1>
+            <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                Schedule live interactive webinars, track session statuses, and post recording archives (PRD Section 10.5)
+            </p>
+        </div>
+        <a href="{% url 'dashboard_admin:live_class_create' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all self-start sm:self-auto">
+            + Schedule Live Class
+        </a>
+    </div>
+
+    <!-- Filters & Tabs Toolbar -->
+    <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Status Tabs -->
+        <div class="flex items-center space-x-1.5 overflow-x-auto">
+            <a href="?status={% if selected_domain_id %}&domain={{ selected_domain_id }}{% endif %}"
+               class="px-3 py-1.5 rounded-xl text-xs font-bold {% if not selected_status %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %} transition-colors">
+                All Classes ({{ total_count }})
+            </a>
+            <a href="?status=upcoming{% if selected_domain_id %}&domain={{ selected_domain_id }}{% endif %}"
+               class="px-3 py-1.5 rounded-xl text-xs font-bold {% if selected_status == 'upcoming' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %} transition-colors">
+                Upcoming ({{ upcoming_count }})
+            </a>
+            <a href="?status=joinable{% if selected_domain_id %}&domain={{ selected_domain_id }}{% endif %}"
+               class="px-3 py-1.5 rounded-xl text-xs font-bold {% if selected_status == 'joinable' %}bg-rose-600 text-white{% else %}text-rose-600 hover:bg-rose-50{% endif %} transition-colors">
+                🔴 Joinable Now
+            </a>
+            <a href="?status=completed{% if selected_domain_id %}&domain={{ selected_domain_id }}{% endif %}"
+               class="px-3 py-1.5 rounded-xl text-xs font-bold {% if selected_status == 'completed' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %} transition-colors">
+                Completed ({{ completed_count }})
+            </a>
+        </div>
+
+        <!-- Domain Filter -->
+        <form method="GET" class="flex items-center space-x-2">
+            {% if selected_status %}
+                <input type="hidden" name="status" value="{{ selected_status }}">
+            {% endif %}
+            <select name="domain" onchange="this.form.submit()" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs bg-white text-slate-700 font-semibold focus:ring-2 focus:ring-indigo-500">
+                <option value="">All Domains</option>
+                {% for d in domains %}
+                    <option value="{{ d.id }}" {% if selected_domain_id == d.id|stringformat:"i" %}selected{% endif %}>{{ d.name }}</option>
+                {% endfor %}
+            </select>
+            {% if selected_domain_id or selected_status %}
+                <a href="{% url 'dashboard_admin:live_class_list' %}" class="text-xs text-rose-600 hover:underline px-2">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Live Classes Table -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        {% if classes %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                        <tr>
+                            <th class="py-4 px-6">Class Title & Domain</th>
+                            <th class="py-4 px-6">Mentor</th>
+                            <th class="py-4 px-6">Scheduled Date & Time</th>
+                            <th class="py-4 px-6">Links</th>
+                            <th class="py-4 px-6">Status</th>
+                            <th class="py-4 px-6 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        {% for c in classes %}
+                        <tr class="hover:bg-slate-50/75 transition-colors">
+                            <td class="py-4 px-6">
+                                <div class="font-bold text-slate-900 text-sm mb-1">{{ c.title }}</div>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                    {{ c.domain.name }}
+                                </span>
+                            </td>
+                            <td class="py-4 px-6 text-slate-800">
+                                <div class="font-semibold">{{ c.mentor_name }}</div>
+                                <div class="text-[11px] text-slate-400">⏱️ {{ c.duration_minutes }} mins</div>
+                            </td>
+                            <td class="py-4 px-6">
+                                <div class="font-semibold text-slate-800">{{ c.scheduled_datetime|date:"M d, Y · h:i A" }}</div>
+                                <div class="text-[11px] {% if c.is_joinable %}text-rose-600 font-bold animate-pulse{% else %}text-slate-400{% endif %}">
+                                    {{ c.time_status }}
+                                </div>
+                            </td>
+                            <td class="py-4 px-6 space-y-1">
+                                <a href="{{ c.meeting_link }}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center text-[11px] font-semibold text-indigo-600 hover:underline">
+                                    📹 Meeting Link ↗
+                                </a>
+                                {% if c.recording_url %}
+                                <div>
+                                    <a href="{{ c.recording_url }}" target="_blank" rel="noopener noreferrer"
+                                       class="inline-flex items-center text-[11px] font-semibold text-emerald-600 hover:underline">
+                                        📼 Recording URL ↗
+                                    </a>
+                                </div>
+                                {% else %}
+                                <div class="text-[10px] text-slate-400">No recording</div>
+                                {% endif %}
+                            </td>
+                            <td class="py-4 px-6">
+                                <div class="space-y-1">
+                                    {% if c.is_completed %}
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                                        Completed
+                                    </span>
+                                    {% elif c.is_joinable %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200 animate-pulse">
+                                        LIVE NOW
+                                    </span>
+                                    {% else %}
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                        Scheduled
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="py-4 px-6 text-right space-x-2 whitespace-nowrap">
+                                <!-- Mark Completed / Reopen -->
+                                <form method="POST" action="{% url 'dashboard_admin:live_class_toggle_complete' c.id %}" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            title="{% if c.is_completed %}Mark as Upcoming{% else %}Mark as Completed{% endif %}"
+                                            class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold {% if c.is_completed %}text-amber-700 bg-amber-50 hover:bg-amber-100{% else %}text-emerald-700 bg-emerald-50 hover:bg-emerald-100{% endif %} transition-colors">
+                                        {% if c.is_completed %}Reopen{% else %}Complete{% endif %}
+                                    </button>
+                                </form>
+
+                                <!-- Edit -->
+                                <a href="{% url 'dashboard_admin:live_class_edit' c.id %}"
+                                   class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                                    Edit
+                                </a>
+
+                                <!-- Delete -->
+                                <a href="{% url 'dashboard_admin:live_class_delete' c.id %}"
+                                   class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-12 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 text-xl">
+                    🎙️
+                </div>
+                <h3 class="text-base font-bold text-slate-800 mb-1">No Live Classes Found</h3>
+                <p class="text-xs text-slate-500 mb-6">Schedule your first interactive class or adjust filters above.</p>
+                <a href="{% url 'dashboard_admin:live_class_create' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700">
+                    + Schedule Live Class
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

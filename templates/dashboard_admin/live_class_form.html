@@ -1,0 +1,127 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}{% if is_edit %}Edit Live Class: {{ live_class.title }}{% else %}Schedule Live Class{% endif %} — Naxivo Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">
+                {% if is_edit %}Edit Live Class{% else %}Schedule New Live Class{% endif %}
+            </h1>
+            <p class="text-xs text-slate-500 mt-1">
+                Configure session schedule, mentor details, meeting link, and recording archive
+            </p>
+        </div>
+        <a href="{% url 'dashboard_admin:live_class_list' %}" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-xs">
+            ← Back to Classes
+        </a>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <p class="font-medium">• {{ field|title }}: {{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Domain Select -->
+            <div>
+                <label for="{{ form.domain.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Career Domain Track *
+                </label>
+                {{ form.domain }}
+            </div>
+
+            <!-- Title -->
+            <div>
+                <label for="{{ form.title.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Class Title *
+                </label>
+                {{ form.title }}
+            </div>
+
+            <!-- Mentor Name & Duration (2 cols) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.mentor_name.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Mentor / Speaker Name *
+                    </label>
+                    {{ form.mentor_name }}
+                </div>
+                <div>
+                    <label for="{{ form.duration_minutes.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Duration (Minutes) *
+                    </label>
+                    {{ form.duration_minutes }}
+                </div>
+            </div>
+
+            <!-- Scheduled Date & Time -->
+            <div>
+                <label for="{{ form.scheduled_datetime.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Scheduled Date & Time (IST) *
+                </label>
+                {{ form.scheduled_datetime }}
+                <p class="text-[11px] text-slate-400 mt-1">
+                    Join button on student portal will automatically activate 10 minutes before this scheduled time.
+                </p>
+            </div>
+
+            <!-- Meeting Link -->
+            <div>
+                <label for="{{ form.meeting_link.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Meeting Link (Google Meet / Zoom / YouTube Live) *
+                </label>
+                {{ form.meeting_link }}
+            </div>
+
+            <!-- Recording URL -->
+            <div>
+                <label for="{{ form.recording_url.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Recording URL (YouTube unlisted / Vimeo / Drive)
+                </label>
+                {{ form.recording_url }}
+                <p class="text-[11px] text-slate-400 mt-1">
+                    Optional during scheduling. Add this link once the live session is completed for students to review.
+                </p>
+            </div>
+
+            <!-- Description / Agenda -->
+            <div>
+                <label for="{{ form.description.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Session Agenda & Pre-requisites
+                </label>
+                {{ form.description }}
+            </div>
+
+            <!-- Is Completed Checkbox -->
+            <div class="flex items-center space-x-3 pt-2">
+                {{ form.is_completed }}
+                <label for="{{ form.is_completed.id_for_label }}" class="text-xs font-bold text-slate-700">
+                    Mark session as Completed (Archives session into past recordings)
+                </label>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end space-x-3">
+                <a href="{% url 'dashboard_admin:live_class_list' %}" class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all">
+                    {% if is_edit %}Save Changes{% else %}Schedule Live Class{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

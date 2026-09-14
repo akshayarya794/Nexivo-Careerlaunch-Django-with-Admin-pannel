@@ -5,8 +5,14 @@ from django.contrib import messages
 from django.utils import timezone
 from django.db.models import Count, Q
 from internships.models import InternshipProgram, Task, ProjectSubmission
+from live_classes.models import LiveClass
 from domains.models import Domain
-from .forms import InternshipProgramAdminForm, TaskAdminForm, SubmissionReviewForm
+from .forms import (
+    InternshipProgramAdminForm,
+    TaskAdminForm,
+    SubmissionReviewForm,
+    LiveClassAdminForm,
+)
 
 
 def staff_required(view_func):
@@ -31,6 +37,8 @@ def admin_dashboard_home(request):
     total_tasks = Task.objects.count()
     pending_submissions = ProjectSubmission.objects.filter(status__in=['pending', 'under_review']).count()
     approved_submissions = ProjectSubmission.objects.filter(status='approved').count()
+    total_live_classes = LiveClass.objects.count()
+    upcoming_live_classes = LiveClass.objects.filter(is_completed=False, scheduled_datetime__gt=timezone.now()).count()
 
     recent_submissions = ProjectSubmission.objects.select_related(
         'student', 'task__internship_program__domain'
@@ -46,6 +54,8 @@ def admin_dashboard_home(request):
         'total_tasks': total_tasks,
         'pending_submissions': pending_submissions,
         'approved_submissions': approved_submissions,
+        'total_live_classes': total_live_classes,
+        'upcoming_live_classes': upcoming_live_classes,
         'recent_submissions': recent_submissions,
         'recent_programs': recent_programs,
     }
@@ -366,3 +376,134 @@ def submission_review(request, submission_id):
         'program': submission.task.internship_program,
         'form': form,
     })
+
+
+# ---------------------------------------------------------------------------
+# Live Classes Administration (PRD Section 10.5)
+# ---------------------------------------------------------------------------
+
+@staff_required
+def live_class_list(request):
+    """
+    List, filter, and manage all scheduled and archived live classes.
+    """
+    domain_id = request.GET.get('domain', '').strip()
+    status_filter = request.GET.get('status', '').strip()
+
+    qs = LiveClass.objects.select_related('domain').order_by('-scheduled_datetime')
+
+    if domain_id:
+        qs = qs.filter(domain_id=domain_id)
+
+    now = timezone.now()
+    if status_filter == 'upcoming':
+        qs = qs.filter(is_completed=False, scheduled_datetime__gt=now - timezone.timedelta(hours=2))
+    elif status_filter == 'completed':
+        qs = qs.filter(is_completed=True)
+    elif status_filter == 'joinable':
+        # All classes joinable right now
+        joinable_ids = [c.id for c in qs if c.is_joinable()]
+        qs = qs.filter(id__in=joinable_ids)
+
+    domains = Domain.objects.filter(is_active=True).order_by('name')
+    total_count = LiveClass.objects.count()
+    upcoming_count = LiveClass.objects.filter(is_completed=False, scheduled_datetime__gt=now).count()
+    completed_count = LiveClass.objects.filter(is_completed=True).count()
+
+    return render(request, 'dashboard_admin/live_class_list.html', {
+        'classes': qs,
+        'domains': domains,
+        'selected_domain_id': domain_id,
+        'selected_status': status_filter,
+        'total_count': total_count,
+        'upcoming_count': upcoming_count,
+        'completed_count': completed_count,
+        'now': now,
+    })
+
+
+@staff_required
+def live_class_create(request):
+    """
+    Schedule a new live class for a domain.
+    """
+    if request.method == 'POST':
+        form = LiveClassAdminForm(request.POST)
+        if form.is_valid():
+            live_class = form.save()
+            messages.success(
+                request,
+                f"Live class '{live_class.title}' scheduled successfully for {live_class.domain.name}!"
+            )
+            return redirect('dashboard_admin:live_class_list')
+    else:
+        form = LiveClassAdminForm()
+
+    return render(request, 'dashboard_admin/live_class_form.html', {
+        'form': form,
+        'is_edit': False,
+    })
+
+
+@staff_required
+def live_class_edit(request, class_id):
+    """
+    Edit an existing live class schedule, meeting link, or recording URL.
+    """
+    live_class = get_object_or_404(LiveClass, id=class_id)
+
+    if request.method == 'POST':
+        form = LiveClassAdminForm(request.POST, instance=live_class)
+        if form.is_valid():
+            live_class = form.save()
+            messages.success(
+                request,
+                f"Live class '{live_class.title}' updated successfully!"
+            )
+            return redirect('dashboard_admin:live_class_list')
+    else:
+        form = LiveClassAdminForm(instance=live_class)
+
+    return render(request, 'dashboard_admin/live_class_form.html', {
+        'form': form,
+        'live_class': live_class,
+        'is_edit': True,
+    })
+
+
+@staff_required
+def live_class_delete(request, class_id):
+    """
+    Delete a live class with confirmation prompt.
+    """
+    live_class = get_object_or_404(LiveClass, id=class_id)
+
+    if request.method == 'POST':
+        title = live_class.title
+        live_class.delete()
+        messages.success(request, f"Live class '{title}' has been deleted.")
+        return redirect('dashboard_admin:live_class_list')
+
+    return render(request, 'dashboard_admin/live_class_delete_confirm.html', {
+        'live_class': live_class,
+    })
+
+
+@staff_required
+def live_class_toggle_complete(request, class_id):
+    """
+    Quick toggle to mark a live class completed or reopen it.
+    """
+    live_class = get_object_or_404(LiveClass, id=class_id)
+
+    if request.method == 'POST':
+        live_class.is_completed = not live_class.is_completed
+        live_class.save(update_fields=['is_completed', 'updated_at'])
+        status_str = "Completed" if live_class.is_completed else "Reopened / Upcoming"
+        messages.success(
+            request,
+            f"Class '{live_class.title}' marked as {status_str}."
+        )
+
+    return redirect('dashboard_admin:live_class_list')
+

@@ -1,6 +1,69 @@
 from django import forms
 from internships.models import InternshipProgram, Task, ProjectSubmission
+from live_classes.models import LiveClass
 from domains.models import Domain
+
+
+class LiveClassAdminForm(forms.ModelForm):
+    scheduled_datetime = forms.DateTimeField(
+        widget=forms.DateTimeInput(
+            attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'type': 'datetime-local'
+            },
+            format='%Y-%m-%dT%H:%M'
+        ),
+        input_formats=['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M:%S', '%Y-%m-%d %H:%M']
+    )
+
+    class Meta:
+        model = LiveClass
+        fields = (
+            'domain',
+            'title',
+            'mentor_name',
+            'scheduled_datetime',
+            'duration_minutes',
+            'meeting_link',
+            'recording_url',
+            'description',
+            'is_completed',
+        )
+        widgets = {
+            'domain': forms.Select(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800'
+            }),
+            'title': forms.TextInput(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'placeholder': 'e.g. Masterclass: Building Production REST APIs with Django & DRF'
+            }),
+            'mentor_name': forms.TextInput(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'placeholder': 'e.g. Rahul Sharma (Senior Backend Engineer)'
+            }),
+            'duration_minutes': forms.NumberInput(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'min': 15,
+                'max': 300
+            }),
+            'meeting_link': forms.URLInput(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'placeholder': 'https://meet.google.com/xyz-abcd-efg or Zoom link'
+            }),
+            'recording_url': forms.URLInput(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'placeholder': 'https://youtu.be/... or Google Drive recording URL (optional)'
+            }),
+            'description': forms.Textarea(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'rows': 4,
+                'placeholder': 'Agenda, prerequisites, key learning objectives, and interactive topics...'
+            }),
+            'is_completed': forms.CheckboxInput(attrs={
+                'class': 'w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300'
+            }),
+        }
+
 
 
 class InternshipProgramAdminForm(forms.ModelForm):
