@@ -11,6 +11,7 @@ urlpatterns = [
     path('', include('core.urls')),
     path('', include('domains.urls')),
     path('', include('materials.urls')),
+    path('', include('payments.urls')),
     path('', include('accounts.urls')),
 ]
 

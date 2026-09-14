@@ -179,3 +179,8 @@ MESSAGE_TAGS = {
     messages.ERROR: 'error',
 }
 
+# Razorpay Configuration
+RAZORPAY_KEY_ID = env('RAZORPAY_KEY_ID', default='rzp_test_placeholder')
+RAZORPAY_KEY_SECRET = env('RAZORPAY_KEY_SECRET', default='placeholder_secret')
+
+

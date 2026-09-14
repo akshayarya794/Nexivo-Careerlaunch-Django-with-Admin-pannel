@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Failed — Naxivo Technology{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-8rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-8 sm:p-10 text-center">
+        
+        <div class="w-16 h-16 rounded-3xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-6 border border-rose-100 shadow-sm">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </div>
+
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-2">Payment could not be completed</h1>
+        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+            Your transaction was not completed, or the payment signature could not be verified by our servers. No amount was charged to your account.
+        </p>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-500 text-left mb-6 space-y-1">
+            <p class="font-semibold text-slate-700">Suggestions:</p>
+            <ul class="list-disc list-inside space-y-0.5 text-slate-500">
+                <li>Verify your card details or UPI app approval.</li>
+                <li>Ensure sufficient balance in your bank account.</li>
+                <li>Try choosing a different payment method (UPI / Netbanking).</li>
+            </ul>
+        </div>
+
+        <div class="space-y-3">
+            <a href="{% url 'payments:plans' %}" class="inline-flex items-center justify-center w-full py-3.5 px-4 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all">
+                Retry with a Plan
+            </a>
+            <a href="{% url 'dashboard' %}" class="inline-flex items-center justify-center w-full py-2.5 px-4 text-xs font-semibold text-slate-600 hover:text-slate-900">
+                Return to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
