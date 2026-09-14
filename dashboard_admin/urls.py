@@ -25,5 +25,10 @@ urlpatterns = [
     path('certificates/issue/', views.certificate_issue, name='certificate_issue'),
     path('certificates/<int:cert_id>/toggle-verify/', views.certificate_toggle_verify, name='certificate_toggle_verify'),
     path('certificates/<int:cert_id>/regenerate/', views.certificate_regenerate, name='certificate_regenerate'),
+    path('career-services/', views.career_services_dashboard, name='career_services_dashboard'),
+    path('career-services/resumes/<int:review_id>/review/', views.admin_resume_review, name='admin_resume_review'),
+    path('career-services/mock-interviews/create/', views.admin_mock_interview_create, name='admin_mock_interview_create'),
+    path('career-services/mock-interviews/<int:interview_id>/edit/', views.admin_mock_interview_edit, name='admin_mock_interview_edit'),
+    path('career-services/mock-interviews/<int:interview_id>/delete/', views.admin_mock_interview_delete, name='admin_mock_interview_delete'),
 ]
 

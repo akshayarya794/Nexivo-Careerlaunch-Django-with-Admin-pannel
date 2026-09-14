@@ -1,0 +1,146 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}{% if is_edit %}Edit Mock Interview #{{ interview.id }}{% else %}Schedule Mock Interview{% endif %} — Admin Portal{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- Breadcrumbs -->
+    <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2 text-xs font-semibold text-slate-400">
+            <a href="{% url 'dashboard_admin:admin_dashboard' %}" class="hover:text-indigo-600">Overview</a>
+            <span>/</span>
+            <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="hover:text-indigo-600">Career Services</a>
+            <span>/</span>
+            <span class="text-slate-700">{% if is_edit %}Edit Session #{{ interview.id }}{% else %}Schedule Session{% endif %}</span>
+        </div>
+        <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+            ← Back to Career Services
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div class="pb-6 border-b border-slate-100 mb-6">
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900">
+                {% if is_edit %}
+                    Edit Mock Interview Slot #{{ interview.id }}
+                {% else %}
+                    Schedule New Mock Technical Interview
+                {% endif %}
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Assign an industry mentor, set the session time, provide the Google Meet / Zoom link, and record post-interview evaluations.
+            </p>
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Student Candidate <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.student }}
+                    {% if form.student.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.student.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Technical Domain / Track
+                    </label>
+                    {{ form.target_domain }}
+                    {% if form.target_domain.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.target_domain.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Mentor Name <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.mentor_name }}
+                    {% if form.mentor_name.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.mentor_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Scheduled Date & Time <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.scheduled_datetime }}
+                    {% if form.scheduled_datetime.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.scheduled_datetime.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Session Status <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.status }}
+                    {% if form.status.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.status.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Meeting Link (Google Meet / Zoom / Teams)
+                    </label>
+                    {{ form.meeting_link }}
+                    <p class="text-[11px] text-slate-400 mt-1">The student can access this link 15 minutes prior to the scheduled start time.</p>
+                    {% if form.meeting_link.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.meeting_link.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Post-Interview Feedback & Technical Evaluation Notes
+                    </label>
+                    {{ form.feedback_notes }}
+                    <p class="text-[11px] text-slate-400 mt-1">Detailed evaluation of coding problem-solving, theoretical concepts, communication, and hire readiness score.</p>
+                    {% if form.feedback_notes.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.feedback_notes.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="pt-6 flex items-center justify-between border-t border-slate-100">
+                <div>
+                    {% if is_edit %}
+                        <button type="button" onclick="if(confirm('Are you sure you want to delete this mock interview slot?')) document.getElementById('delete-slot-form').submit();" class="text-xs font-bold text-rose-600 hover:text-rose-800">
+                            Delete Session Slot
+                        </button>
+                    {% else %}
+                        <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                            Cancel
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl font-bold text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                        Cancel
+                    </a>
+                    <button type="submit" class="inline-flex items-center px-6 py-2.5 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all">
+                        {% if is_edit %}Save Changes{% else %}Schedule Interview Slot{% endif %}
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        {% if is_edit %}
+            <form id="delete-slot-form" action="{% url 'dashboard_admin:admin_mock_interview_delete' interview.id %}" method="post" class="hidden">
+                {% csrf_token %}
+            </form>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

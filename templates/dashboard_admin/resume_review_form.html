@@ -1,0 +1,117 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}Review Resume — {{ review.student.username }} — Admin Portal{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Breadcrumb & Back -->
+    <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2 text-xs font-semibold text-slate-400">
+            <a href="{% url 'dashboard_admin:admin_dashboard' %}" class="hover:text-indigo-600">Overview</a>
+            <span>/</span>
+            <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="hover:text-indigo-600">Career Services</a>
+            <span>/</span>
+            <span class="text-slate-700">Resume Review #{{ review.id }}</span>
+        </div>
+        <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+            ← Back to Queue
+        </a>
+    </div>
+
+    <!-- Student Submission Details Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-100">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Resume Review Candidate</span>
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
+                    {{ review.student.get_full_name|default:review.student.username }}
+                </h1>
+                <p class="text-xs text-slate-400">{{ review.student.email }} • Submitted on {{ review.submitted_at|date:"d M Y, h:i A" }}</p>
+            </div>
+
+            <div>
+                <a href="{{ review.resume_file.url }}" target="_blank" class="inline-flex items-center px-4 py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all">
+                    📥 Download Original: {{ review.filename }}
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/60">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Target Role / Industry</div>
+                <div class="text-sm font-bold text-slate-800 mt-1">
+                    {{ review.target_role|default:"Not specified" }}
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/60">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Student Notes & Concerns</div>
+                <div class="text-xs text-slate-700 mt-1 leading-relaxed">
+                    {{ review.notes|default:"No specific notes provided by student." }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evaluation Form -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+        <h2 class="text-base font-bold text-slate-900 mb-1">Mentor Evaluation & Annotated File Upload</h2>
+        <p class="text-xs text-slate-500 mb-6">Update the review status, attach the annotated PDF/DOCX, and provide constructive feedback.</p>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Review Status <span class="text-rose-500">*</span>
+                </label>
+                {{ form.status }}
+                {% if form.status.errors %}
+                    <p class="text-xs text-rose-500 mt-1">{{ form.status.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Upload Annotated / Reviewed Resume File (Optional)
+                </label>
+                {% if review.reviewed_resume_file %}
+                    <div class="mb-2 text-xs text-slate-600 flex items-center space-x-2">
+                        <span>Current file:</span>
+                        <a href="{{ review.reviewed_resume_file.url }}" target="_blank" class="font-bold text-emerald-600 hover:underline">
+                            {{ review.reviewed_filename }}
+                        </a>
+                    </div>
+                {% endif %}
+                {{ form.reviewed_resume_file }}
+                <p class="text-[11px] text-slate-400 mt-1">Attach an annotated PDF or DOCX file with tracked changes / comments.</p>
+                {% if form.reviewed_resume_file.errors %}
+                    <p class="text-xs text-rose-500 mt-1">{{ form.reviewed_resume_file.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Mentor Written Feedback & ATS Recommendations <span class="text-rose-500">*</span>
+                </label>
+                {{ form.mentor_feedback }}
+                <p class="text-[11px] text-slate-400 mt-1">Include notes on formatting, impact metrics (quantifiable achievements), action verbs, and skills alignment.</p>
+                {% if form.mentor_feedback.errors %}
+                    <p class="text-xs text-rose-500 mt-1">{{ form.mentor_feedback.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="pt-4 flex items-center justify-between border-t border-slate-100">
+                <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                    Cancel
+                </a>
+                <button type="submit" class="inline-flex items-center px-6 py-3 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all">
+                    Save & Publish Evaluation
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

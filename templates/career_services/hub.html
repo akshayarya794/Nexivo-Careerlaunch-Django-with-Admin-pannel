@@ -1,0 +1,444 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Career Services & Placement Mentorship — Naxivo Technology{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+    <!-- Header & Breadcrumbs -->
+    <div class="mb-8">
+        <nav class="flex items-center space-x-2 text-xs font-semibold text-slate-400 mb-3">
+            <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 transition-colors">Dashboard</a>
+            <span>/</span>
+            <span class="text-slate-700 font-medium">Career Services</span>
+        </nav>
+
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <div class="flex items-center space-x-3">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        Career Services & Placement Acceleration
+                    </h1>
+                    <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        ⭐ Premium Tier
+                    </span>
+                </div>
+                <p class="text-slate-500 text-sm mt-1">
+                    Get your resume evaluated by hiring managers, improve ATS compatibility, and simulate real technical interviews.
+                </p>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'dashboard' %}" class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-xs">
+                    ← Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tier Check: Non-Premium Plan (Upgrade Banner) -->
+    {% if not is_premium_plan %}
+        <div class="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-2xl border border-indigo-800/60 my-6 relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-10 -top-10 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 max-w-3xl">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 mb-4">
+                    👑 Premium Career Plan Feature
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    Fast-Track Your Tech Career with 1-on-1 Mentorship
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+                    You are currently enrolled in 
+                    <strong class="text-white">{{ primary_enrollment.plan.name|default:"a standard tier" }}</strong>.
+                    Resume Reviews and Mock Technical Interviews are exclusively available on our flagship
+                    <span class="text-amber-300 font-semibold">Premium Career Plan (₹6,999)</span>.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                        <div class="text-amber-400 text-lg mb-1">📄 Expert Resume Review</div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Line-by-line CV breakdown by senior engineers, ATS score optimization, bullet-point restructuring, and annotated file return.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                        <div class="text-indigo-400 text-lg mb-1">🎙️ 1:1 Mock Interviews</div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Full-length simulation of actual FAANG/startup rounds: Data Structures, System Design, or Framework specifics with real-time feedback.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                        <div class="text-emerald-400 text-lg mb-1">🚀 Placement Referrals</div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Direct recommendation to Naxivo Technology partner tech firms once you achieve mock interview passing marks.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                        <div class="text-cyan-400 text-lg mb-1">🎯 Salary Negotiation</div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Personal guidance on answering behavioral questions, offer evaluations, and negotiating competitive tech salaries.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex flex-wrap gap-4">
+                    <a href="{% url 'payments:plans' %}" class="inline-flex items-center px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition-all transform hover:-translate-y-0.5">
+                        Upgrade to Premium Career Plan →
+                    </a>
+                    <a href="{% url 'payments:plans' %}" class="inline-flex items-center px-5 py-3.5 rounded-xl font-semibold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all">
+                        Compare All Plans
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Case 2: Premium Plan Enrolled Student Portal -->
+
+        <!-- Quick Summary Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Resume Submissions</span>
+                    <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">📄</span>
+                </div>
+                <div class="text-2xl font-black text-slate-800 mt-2">{{ resume_reviews.count }}</div>
+                <span class="text-xs text-slate-500">Total submitted for evaluation</span>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Reviews</span>
+                    <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">⏳</span>
+                </div>
+                <div class="text-2xl font-black text-slate-800 mt-2">
+                    {{ resume_reviews|length }}
+                </div>
+                <span class="text-xs text-slate-500">In mentor review queue</span>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Mock Interviews</span>
+                    <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">🎙️</span>
+                </div>
+                <div class="text-2xl font-black text-slate-800 mt-2">{{ mock_interviews.count }}</div>
+                <span class="text-xs text-slate-500">Sessions booked / completed</span>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Current Plan</span>
+                    <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">👑</span>
+                </div>
+                <div class="text-base font-extrabold text-slate-800 mt-2">Premium Career Plan</div>
+                <span class="text-xs text-emerald-600 font-semibold">Active & Verified Access</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- LEFT COLUMN: 1-on-1 Resume Reviews (7 cols) -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Section Header -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                            <span>📄</span> Resume Reviews & Mentor Feedback
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Upload your latest resume to receive annotated line-by-line feedback.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Resume Upload Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                    <h3 class="text-sm font-bold text-slate-900 mb-1">Submit Resume for Expert Evaluation</h3>
+                    <p class="text-xs text-slate-500 mb-5">Accepted formats: PDF, DOCX (Max 10MB). Turnaround: 48–72 hours.</p>
+
+                    <form action="{% url 'career_services:resume_upload' %}" method="post" enctype="multipart/form-data" class="space-y-4">
+                        {% csrf_token %}
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Select Resume File <span class="text-rose-500">*</span>
+                            </label>
+                            {{ upload_form.resume_file }}
+                            {% if upload_form.resume_file.errors %}
+                                <p class="text-xs text-rose-500 mt-1">{{ upload_form.resume_file.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Target Role / Industry
+                            </label>
+                            {{ upload_form.target_role }}
+                            <p class="text-[11px] text-slate-400 mt-1">e.g. Junior Python Backend Developer, Associate Cloud Engineer</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Notes for Reviewer (Optional)
+                            </label>
+                            {{ upload_form.notes }}
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all">
+                                🚀 Upload & Request Review
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Resume Submissions History -->
+                <div class="space-y-4">
+                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Your Review Submissions</h3>
+
+                    {% if resume_reviews %}
+                        {% for review in resume_reviews %}
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs transition-all hover:border-slate-300">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+                                    <div>
+                                        <div class="text-base font-bold text-slate-900">
+                                            {{ review.target_role|default:"General Tech Resume" }}
+                                        </div>
+                                        <div class="text-xs text-slate-400 mt-0.5">
+                                            Submitted on {{ review.submitted_at|date:"d M Y, h:i A" }}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        {% if review.status == 'completed' %}
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                ✓ Review Completed
+                                            </span>
+                                        {% elif review.status == 'under_review' %}
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                                🔍 Under Review
+                                            </span>
+                                        {% elif review.status == 'rejected' %}
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                                ⚠️ Revision Requested
+                                            </span>
+                                        {% else %}
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                                ⏳ Pending Mentor Assignment
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 space-y-3">
+                                    <!-- Files & Downloads -->
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <a href="{{ review.resume_file.url }}" target="_blank" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                                            📥 Download Original: {{ review.filename|truncatechars:24 }}
+                                        </a>
+
+                                        {% if review.reviewed_resume_file %}
+                                            <a href="{{ review.reviewed_resume_file.url }}" target="_blank" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors">
+                                                ✨ Download Annotated Review: {{ review.reviewed_filename|truncatechars:24 }}
+                                            </a>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Student Notes -->
+                                    {% if review.notes %}
+                                        <div class="p-3 rounded-xl bg-slate-50 text-xs text-slate-600">
+                                            <strong class="font-semibold text-slate-700">Your notes:</strong> {{ review.notes }}
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Mentor Feedback Card -->
+                                    {% if review.mentor_feedback %}
+                                        <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
+                                            <div class="flex items-center justify-between mb-1.5">
+                                                <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                                                    <span>💡</span> Mentor Feedback & Recommendations
+                                                </div>
+                                                {% if review.reviewed_by %}
+                                                    <span class="text-[11px] text-emerald-700">
+                                                        Reviewed by {{ review.reviewed_by.get_full_name|default:review.reviewed_by.username }}
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">
+                                                {{ review.mentor_feedback }}
+                                            </div>
+                                        </div>
+                                    {% elif review.status == 'pending' or review.status == 'under_review' %}
+                                        <p class="text-xs text-slate-400 italic">
+                                            Mentor feedback will appear here as soon as the evaluation is finalized.
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+                            <div class="text-3xl mb-2">📑</div>
+                            <div class="text-sm font-bold text-slate-700">No resumes submitted yet</div>
+                            <p class="text-xs text-slate-400 mt-1">Upload your resume above to start getting professional ATS & technical guidance.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: 1-on-1 Mock Interviews (5 cols) -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Section Header -->
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                        <span>🎙️</span> Mock Technical Interviews
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Simulate real coding & architecture rounds with industry mentors.
+                    </p>
+                </div>
+
+                <!-- Request Interview Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                    <h3 class="text-sm font-bold text-slate-900 mb-1">Request a Mock Interview Slot</h3>
+                    <p class="text-xs text-slate-500 mb-5">Select your target track and preferred slot. We will assign an industry engineer.</p>
+
+                    <form action="{% url 'career_services:mock_interview_request' %}" method="post" class="space-y-4">
+                        {% csrf_token %}
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Select Domain / Track <span class="text-rose-500">*</span>
+                            </label>
+                            {{ interview_form.target_domain }}
+                            {% if interview_form.target_domain.errors %}
+                                <p class="text-xs text-rose-500 mt-1">{{ interview_form.target_domain.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Preferred Date & Time <span class="text-rose-500">*</span>
+                            </label>
+                            {{ interview_form.scheduled_datetime }}
+                            {% if interview_form.scheduled_datetime.errors %}
+                                <p class="text-xs text-rose-500 mt-1">{{ interview_form.scheduled_datetime.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Focus Topics / Round Type
+                            </label>
+                            {{ interview_form.topics_or_focus }}
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="w-full inline-flex items-center justify-center px-6 py-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all">
+                                📅 Book Mock Interview
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Mock Interview Slots List -->
+                <div class="space-y-4">
+                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Your Scheduled Sessions</h3>
+
+                    {% if mock_interviews %}
+                        {% for interview in mock_interviews %}
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs transition-all hover:border-slate-300">
+                                <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+                                    <div>
+                                        <div class="text-sm font-bold text-slate-900">
+                                            {{ interview.target_domain.name|default:"General Technical Round" }}
+                                        </div>
+                                        <div class="text-xs text-slate-500 mt-0.5">
+                                            Mentor: <span class="font-semibold text-slate-700">{{ interview.mentor_name }}</span>
+                                        </div>
+                                        <div class="text-xs font-medium text-indigo-600 mt-1">
+                                            🗓️ {{ interview.scheduled_datetime|date:"l, d M Y at h:i A" }}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        {% if interview.status == 'completed' %}
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                Completed
+                                            </span>
+                                        {% elif interview.status == 'scheduled' %}
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                Scheduled
+                                            </span>
+                                        {% elif interview.status == 'cancelled' %}
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                                Cancelled
+                                            </span>
+                                        {% else %}
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                                Requested
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 space-y-3">
+                                    <!-- Join Meeting Button / Notice -->
+                                    {% if interview.meeting_link and interview.status == 'scheduled' %}
+                                        {% if interview.can_join %}
+                                            <a href="{{ interview.meeting_link }}" target="_blank" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all animate-pulse">
+                                                🔴 Join Live Interview Now →
+                                            </a>
+                                        {% else %}
+                                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+                                                <span>Meeting link ready</span>
+                                                <span class="text-[11px] font-semibold text-slate-400">Join button active 15m before start</span>
+                                            </div>
+                                        {% endif %}
+                                    {% elif interview.status == 'requested' %}
+                                        <div class="p-2.5 rounded-xl bg-amber-50 text-xs text-amber-800 border border-amber-200">
+                                            Mentor assignment and meeting link are being coordinated.
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Feedback Notes -->
+                                    {% if interview.feedback_notes %}
+                                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                                            <div class="font-bold text-slate-800 mb-1">
+                                                {% if interview.status == 'completed' %}
+                                                    🎯 Post-Interview Evaluation & Score:
+                                                {% else %}
+                                                    📋 Notes & Session Agenda:
+                                                {% endif %}
+                                            </div>
+                                            <div class="text-slate-600 whitespace-pre-line leading-relaxed">
+                                                {{ interview.feedback_notes }}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+                            <div class="text-3xl mb-2">🎙️</div>
+                            <div class="text-sm font-bold text-slate-700">No mock interviews scheduled</div>
+                            <p class="text-xs text-slate-400 mt-1">Book a session using the form above to practice live coding with mentors.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

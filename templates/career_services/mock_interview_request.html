@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Mock Interview — Career Services — Naxivo Technology{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav class="flex items-center space-x-2 text-xs font-semibold text-slate-400 mb-4">
+        <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 transition-colors">Dashboard</a>
+        <span>/</span>
+        <a href="{% url 'career_services:hub' %}" class="hover:text-indigo-600 transition-colors">Career Services</a>
+        <span>/</span>
+        <span class="text-slate-700">Request Mock Interview</span>
+    </nav>
+
+    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
+        <div class="flex items-center space-x-3 mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl font-bold">
+                🎙️
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900">Request a Mock Technical Interview</h1>
+                <p class="text-xs sm:text-sm text-slate-500">Live 1-on-1 interview practice with real-time feedback & grading.</p>
+            </div>
+        </div>
+
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Target Domain / Technology Track <span class="text-rose-500">*</span>
+                </label>
+                {{ form.target_domain }}
+                {% if form.target_domain.errors %}
+                    <p class="text-xs text-rose-500 mt-1">{{ form.target_domain.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Preferred Date & Time <span class="text-rose-500">*</span>
+                </label>
+                {{ form.scheduled_datetime }}
+                {% if form.scheduled_datetime.errors %}
+                    <p class="text-xs text-rose-500 mt-1">{{ form.scheduled_datetime.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Focus Areas / Specific Topics (Optional)
+                </label>
+                {{ form.topics_or_focus }}
+                {% if form.topics_or_focus.errors %}
+                    <p class="text-xs text-rose-500 mt-1">{{ form.topics_or_focus.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="pt-4 flex items-center justify-between">
+                <a href="{% url 'career_services:hub' %}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                    Cancel
+                </a>
+                <button type="submit" class="inline-flex items-center px-6 py-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all">
+                    Submit Interview Request →
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

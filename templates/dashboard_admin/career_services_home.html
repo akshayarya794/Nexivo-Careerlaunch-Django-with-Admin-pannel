@@ -1,0 +1,284 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+{% load static %}
+
+{% block title %}Career Services Management — Admin Portal{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Header & Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="flex items-center space-x-2 text-xs font-semibold text-slate-400 mb-1">
+                <a href="{% url 'dashboard_admin:admin_dashboard' %}" class="hover:text-indigo-600">Overview</a>
+                <span>/</span>
+                <span class="text-slate-700">Career Services</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Career Services Hub (Resume Reviews & Mock Interviews)
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Manage student resume feedback, upload annotated reviews, and coordinate 1:1 mock technical interviews.
+            </p>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <a href="{% url 'dashboard_admin:admin_mock_interview_create' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all">
+                + Schedule Mock Interview
+            </a>
+        </div>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Resumes</div>
+            <div class="text-2xl font-black text-slate-800 mt-1">{{ total_resumes }}</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 shadow-xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Pending Review</div>
+            <div class="text-2xl font-black text-amber-800 mt-1">{{ pending_resumes }}</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 shadow-xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Under Review</div>
+            <div class="text-2xl font-black text-blue-800 mt-1">{{ under_review_resumes }}</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 shadow-xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Completed Resumes</div>
+            <div class="text-2xl font-black text-emerald-800 mt-1">{{ completed_resumes }}</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 shadow-xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-purple-700">Interview Requests</div>
+            <div class="text-2xl font-black text-purple-800 mt-1">{{ requested_interviews }}</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 shadow-xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Upcoming Sessions</div>
+            <div class="text-2xl font-black text-indigo-800 mt-1">{{ upcoming_interviews }}</div>
+        </div>
+    </div>
+
+    <!-- SECTION 1: Resume Reviews Queue -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <span>📄</span> Student Resume Review Queue
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Evaluate incoming CVs, upload annotated reviews, and write structural feedback.</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex items-center space-x-2 text-xs">
+                <span class="font-bold text-slate-400">Filter:</span>
+                <a href="?interview_status={{ selected_interview_status }}" class="px-2.5 py-1 rounded-lg font-semibold {% if not selected_resume_status %}bg-slate-900 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                    All
+                </a>
+                <a href="?resume_status=pending&interview_status={{ selected_interview_status }}" class="px-2.5 py-1 rounded-lg font-semibold {% if selected_resume_status == 'pending' %}bg-amber-600 text-white{% else %}bg-amber-50 text-amber-700 hover:bg-amber-100{% endif %}">
+                    Pending ({{ pending_resumes }})
+                </a>
+                <a href="?resume_status=under_review&interview_status={{ selected_interview_status }}" class="px-2.5 py-1 rounded-lg font-semibold {% if selected_resume_status == 'under_review' %}bg-blue-600 text-white{% else %}bg-blue-50 text-blue-700 hover:bg-blue-100{% endif %}">
+                    Under Review
+                </a>
+                <a href="?resume_status=completed&interview_status={{ selected_interview_status }}" class="px-2.5 py-1 rounded-lg font-semibold {% if selected_resume_status == 'completed' %}bg-emerald-600 text-white{% else %}bg-emerald-50 text-emerald-700 hover:bg-emerald-100{% endif %}">
+                    Completed
+                </a>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                    <tr>
+                        <th class="px-5 py-3">Student</th>
+                        <th class="px-5 py-3">Target Role</th>
+                        <th class="px-5 py-3">Submitted</th>
+                        <th class="px-5 py-3">Status</th>
+                        <th class="px-5 py-3">Files</th>
+                        <th class="px-5 py-3">Reviewer</th>
+                        <th class="px-5 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% if resumes %}
+                        {% for r in resumes %}
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                <td class="px-5 py-4 font-semibold text-slate-800">
+                                    <div class="font-bold text-slate-900">{{ r.student.get_full_name|default:r.student.username }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ r.student.email }}</div>
+                                </td>
+                                <td class="px-5 py-4 font-medium text-slate-700">
+                                    {{ r.target_role|default:"General Tech Role" }}
+                                    {% if r.notes %}
+                                        <div class="text-[10px] text-slate-400 italic truncate max-w-xs" title="{{ r.notes }}">
+                                            Note: {{ r.notes }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap text-slate-500">
+                                    {{ r.submitted_at|date:"d M Y, h:i A" }}
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    {% if r.status == 'completed' %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                            ✓ Completed
+                                        </span>
+                                    {% elif r.status == 'under_review' %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">
+                                            🔍 Under Review
+                                        </span>
+                                    {% elif r.status == 'rejected' %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
+                                            ⚠️ Rejected
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                                            ⏳ Pending
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-5 py-4">
+                                    <div class="flex flex-col gap-1">
+                                        <a href="{{ r.resume_file.url }}" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-semibold truncate max-w-[160px] inline-block">
+                                            📥 {{ r.filename }}
+                                        </a>
+                                        {% if r.reviewed_resume_file %}
+                                            <a href="{{ r.reviewed_resume_file.url }}" target="_blank" class="text-emerald-600 hover:text-emerald-800 font-semibold truncate max-w-[160px] inline-block">
+                                                ✨ {{ r.reviewed_filename }}
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap text-slate-500">
+                                    {% if r.reviewed_by %}{{ r.reviewed_by.get_full_name|default:r.reviewed_by.username }}{% else %}Unassigned{% endif %}
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap text-right">
+                                    <a href="{% url 'dashboard_admin:admin_resume_review' r.id %}" class="inline-flex items-center px-3 py-1.5 rounded-lg font-bold text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors">
+                                        Review / Feedback →
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="px-5 py-8 text-center text-slate-400">
+                                No resume submissions found for this filter.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SECTION 2: Mock Interview Slots -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <span>🎙️</span> Mock Technical Interview Sessions
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Schedule mentor interviews, assign Google Meet links, and save post-interview evaluations.</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex items-center space-x-2 text-xs">
+                <span class="font-bold text-slate-400">Filter:</span>
+                <a href="?resume_status={{ selected_resume_status }}" class="px-2.5 py-1 rounded-lg font-semibold {% if not selected_interview_status %}bg-slate-900 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                    All
+                </a>
+                <a href="?interview_status=requested&resume_status={{ selected_resume_status }}" class="px-2.5 py-1 rounded-lg font-semibold {% if selected_interview_status == 'requested' %}bg-purple-600 text-white{% else %}bg-purple-50 text-purple-700 hover:bg-purple-100{% endif %}">
+                    Requested ({{ requested_interviews }})
+                </a>
+                <a href="?interview_status=scheduled&resume_status={{ selected_resume_status }}" class="px-2.5 py-1 rounded-lg font-semibold {% if selected_interview_status == 'scheduled' %}bg-indigo-600 text-white{% else %}bg-indigo-50 text-indigo-700 hover:bg-indigo-100{% endif %}">
+                    Scheduled
+                </a>
+                <a href="?interview_status=completed&resume_status={{ selected_resume_status }}" class="px-2.5 py-1 rounded-lg font-semibold {% if selected_interview_status == 'completed' %}bg-emerald-600 text-white{% else %}bg-emerald-50 text-emerald-700 hover:bg-emerald-100{% endif %}">
+                    Completed
+                </a>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                    <tr>
+                        <th class="px-5 py-3">Student</th>
+                        <th class="px-5 py-3">Domain / Track</th>
+                        <th class="px-5 py-3">Mentor</th>
+                        <th class="px-5 py-3">Date & Time</th>
+                        <th class="px-5 py-3">Status</th>
+                        <th class="px-5 py-3">Meeting Link</th>
+                        <th class="px-5 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% if interviews %}
+                        {% for slot in interviews %}
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                <td class="px-5 py-4 font-semibold text-slate-800">
+                                    <div class="font-bold text-slate-900">{{ slot.student.get_full_name|default:slot.student.username }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ slot.student.email }}</div>
+                                </td>
+                                <td class="px-5 py-4 font-medium text-slate-700">
+                                    {{ slot.target_domain.name|default:"General Technical" }}
+                                </td>
+                                <td class="px-5 py-4 font-semibold text-slate-700">
+                                    {{ slot.mentor_name }}
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap text-slate-600">
+                                    {{ slot.scheduled_datetime|date:"d M Y, h:i A" }}
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    {% if slot.status == 'completed' %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                            Completed
+                                        </span>
+                                    {% elif slot.status == 'scheduled' %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">
+                                            Scheduled
+                                        </span>
+                                    {% elif slot.status == 'cancelled' %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                                            Cancelled
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">
+                                            Requested
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-5 py-4">
+                                    {% if slot.meeting_link %}
+                                        <a href="{{ slot.meeting_link }}" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-semibold truncate max-w-[140px] inline-block">
+                                            🔗 Open Link
+                                        </a>
+                                    {% else %}
+                                        <span class="text-slate-400 italic">Not set</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap text-right space-x-2">
+                                    <a href="{% url 'dashboard_admin:admin_mock_interview_edit' slot.id %}" class="inline-flex items-center px-3 py-1.5 rounded-lg font-bold text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors">
+                                        Edit / Feedback
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="px-5 py-8 text-center text-slate-400">
+                                No mock interview sessions found for this filter.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

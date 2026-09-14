@@ -8,6 +8,7 @@ from internships.models import InternshipProgram, Task, ProjectSubmission
 from live_classes.models import LiveClass
 from certificates.models import Certificate
 from certificates.services import generate_certificate_pdf
+from career_services.models import ResumeReview, MockInterviewSlot
 from domains.models import Domain
 from .forms import (
     InternshipProgramAdminForm,
@@ -15,6 +16,8 @@ from .forms import (
     SubmissionReviewForm,
     LiveClassAdminForm,
     CertificateIssueForm,
+    ResumeReviewAdminForm,
+    MockInterviewSlotAdminForm,
 )
 
 
@@ -43,6 +46,10 @@ def admin_dashboard_home(request):
     total_live_classes = LiveClass.objects.count()
     upcoming_live_classes = LiveClass.objects.filter(is_completed=False, scheduled_datetime__gt=timezone.now()).count()
     total_certificates = Certificate.objects.count()
+    pending_resumes = ResumeReview.objects.filter(status='pending').count()
+    total_resumes = ResumeReview.objects.count()
+    upcoming_interviews = MockInterviewSlot.objects.filter(status='scheduled', scheduled_datetime__gt=timezone.now()).count()
+    total_interviews = MockInterviewSlot.objects.count()
 
     recent_submissions = ProjectSubmission.objects.select_related(
         'student', 'task__internship_program__domain'
@@ -61,6 +68,10 @@ def admin_dashboard_home(request):
         'total_live_classes': total_live_classes,
         'upcoming_live_classes': upcoming_live_classes,
         'total_certificates': total_certificates,
+        'pending_resumes': pending_resumes,
+        'total_resumes': total_resumes,
+        'upcoming_interviews': upcoming_interviews,
+        'total_interviews': total_interviews,
         'recent_submissions': recent_submissions,
         'recent_programs': recent_programs,
     }
@@ -638,5 +649,163 @@ def certificate_regenerate(request, cert_id):
             )
 
     return redirect('dashboard_admin:certificate_list')
+
+
+# ==========================================
+# Career Services Admin Views (Milestone 8)
+# ==========================================
+
+@staff_required
+def career_services_dashboard(request):
+    """
+    Career Services overview for admins:
+    - Lists student resume submissions (filterable by status)
+    - Lists mock interview slots (filterable by status)
+    - Summary metrics for resume backlog and upcoming mock interviews
+    """
+    resume_status = request.GET.get('resume_status', '').strip()
+    interview_status = request.GET.get('interview_status', '').strip()
+
+    resumes_qs = ResumeReview.objects.select_related('student', 'reviewed_by').all()
+    if resume_status:
+        resumes_qs = resumes_qs.filter(status=resume_status)
+
+    interviews_qs = MockInterviewSlot.objects.select_related('student', 'target_domain').all()
+    if interview_status:
+        interviews_qs = interviews_qs.filter(status=interview_status)
+
+    # Metrics
+    total_resumes = ResumeReview.objects.count()
+    pending_resumes = ResumeReview.objects.filter(status='pending').count()
+    under_review_resumes = ResumeReview.objects.filter(status='under_review').count()
+    completed_resumes = ResumeReview.objects.filter(status='completed').count()
+
+    total_interviews = MockInterviewSlot.objects.count()
+    requested_interviews = MockInterviewSlot.objects.filter(status='requested').count()
+    upcoming_interviews = MockInterviewSlot.objects.filter(
+        status='scheduled', scheduled_datetime__gt=timezone.now()
+    ).count()
+    completed_interviews = MockInterviewSlot.objects.filter(status='completed').count()
+
+    context = {
+        'resumes': resumes_qs,
+        'interviews': interviews_qs,
+        'selected_resume_status': resume_status,
+        'selected_interview_status': interview_status,
+        'total_resumes': total_resumes,
+        'pending_resumes': pending_resumes,
+        'under_review_resumes': under_review_resumes,
+        'completed_resumes': completed_resumes,
+        'total_interviews': total_interviews,
+        'requested_interviews': requested_interviews,
+        'upcoming_interviews': upcoming_interviews,
+        'completed_interviews': completed_interviews,
+        'now': timezone.now(),
+    }
+    return render(request, 'dashboard_admin/career_services_home.html', context)
+
+
+@staff_required
+def admin_resume_review(request, review_id):
+    """
+    Review a student's resume submission:
+    - View original resume file and student notes
+    - Update review status (Pending / Under Review / Completed / Rejected)
+    - Upload annotated/reviewed PDF/DOCX
+    - Provide structured mentor feedback
+    """
+    review = get_object_or_404(ResumeReview.objects.select_related('student'), id=review_id)
+
+    if request.method == 'POST':
+        form = ResumeReviewAdminForm(request.POST, request.FILES, instance=review)
+        if form.is_valid():
+            obj = form.save(commit=False)
+            obj.reviewed_by = request.user
+            if obj.status == 'completed' and not obj.reviewed_at:
+                obj.reviewed_at = timezone.now()
+            obj.save()
+            messages.success(
+                request,
+                f"Resume review for {review.student.get_full_name() or review.student.username} updated successfully!"
+            )
+            return redirect('dashboard_admin:career_services_dashboard')
+        else:
+            messages.error(request, "Please correct the errors in the review form.")
+    else:
+        form = ResumeReviewAdminForm(instance=review)
+
+    return render(request, 'dashboard_admin/resume_review_form.html', {
+        'review': review,
+        'form': form
+    })
+
+
+@staff_required
+def admin_mock_interview_create(request):
+    """
+    Schedule a new mock interview slot for a student.
+    """
+    if request.method == 'POST':
+        form = MockInterviewSlotAdminForm(request.POST)
+        if form.is_valid():
+            slot = form.save()
+            messages.success(
+                request,
+                f"Mock interview scheduled for {slot.student.username} with {slot.mentor_name} on {slot.scheduled_datetime:%d %b %Y %H:%M}!"
+            )
+            return redirect('dashboard_admin:career_services_dashboard')
+        else:
+            messages.error(request, "Please correct the errors in the scheduling form.")
+    else:
+        form = MockInterviewSlotAdminForm(initial={
+            'status': 'scheduled',
+            'mentor_name': 'Mukesh Kumar (Lead Tech Mentor)'
+        })
+
+    return render(request, 'dashboard_admin/mock_interview_form.html', {
+        'form': form,
+        'is_edit': False,
+    })
+
+
+@staff_required
+def admin_mock_interview_edit(request, interview_id):
+    """
+    Edit an existing mock interview slot (update date/time, meeting link, status, feedback notes).
+    """
+    interview = get_object_or_404(MockInterviewSlot.objects.select_related('student', 'target_domain'), id=interview_id)
+
+    if request.method == 'POST':
+        form = MockInterviewSlotAdminForm(request.POST, instance=interview)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                f"Mock interview slot #{interview.id} for {interview.student.username} updated successfully!"
+            )
+            return redirect('dashboard_admin:career_services_dashboard')
+        else:
+            messages.error(request, "Please correct the errors in the mock interview form.")
+    else:
+        form = MockInterviewSlotAdminForm(instance=interview)
+
+    return render(request, 'dashboard_admin/mock_interview_form.html', {
+        'form': form,
+        'interview': interview,
+        'is_edit': True,
+    })
+
+
+@staff_required
+def admin_mock_interview_delete(request, interview_id):
+    """
+    Cancel / Delete a mock interview slot.
+    """
+    interview = get_object_or_404(MockInterviewSlot, id=interview_id)
+    if request.method == 'POST':
+        student_name = interview.student.username
+        interview.delete()
+        messages.success(request, f"Mock interview slot for {student_name} was deleted successfully.")
+    return redirect('dashboard_admin:career_services_dashboard')
 
 

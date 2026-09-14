@@ -15,9 +15,12 @@
                 Manage internship curricula, weekly deliverables, and student project evaluation
             </p>
         </div>
-        <div class="flex items-center space-x-3">
+        <div class="flex items-center space-x-3 flex-wrap gap-y-2">
             <a href="{% url 'dashboard_admin:submission_queue' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 shadow-xs transition-all">
-                Pending Reviews ({{ pending_submissions }})
+                Project Reviews ({{ pending_submissions }})
+            </a>
+            <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 shadow-xs transition-all">
+                Career Services ({{ pending_resumes }} resumes)
             </a>
             <a href="{% url 'dashboard_admin:certificate_issue' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 shadow-xs transition-all">
                 + Issue Certificate
@@ -32,7 +35,7 @@
     </div>
 
     <!-- KPI Metric Cards Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Programs -->
         <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Internships</span>
@@ -69,6 +72,30 @@
             </a>
         </div>
 
+        <!-- Pending Resume Reviews -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Resumes</span>
+            <div class="mt-3 flex items-baseline space-x-2">
+                <span class="text-2xl font-black text-purple-600">{{ pending_resumes }}</span>
+                <span class="text-[11px] text-slate-400">of {{ total_resumes }} total</span>
+            </div>
+            <a href="{% url 'dashboard_admin:career_services_dashboard' %}?resume_status=pending" class="text-[11px] font-semibold text-purple-700 hover:underline mt-2 inline-block">
+                Review CVs →
+            </a>
+        </div>
+
+        <!-- Mock Interviews -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Mock Interviews</span>
+            <div class="mt-3 flex items-baseline space-x-2">
+                <span class="text-2xl font-black text-indigo-600">{{ upcoming_interviews }}</span>
+                <span class="text-[11px] text-slate-400">upcoming</span>
+            </div>
+            <a href="{% url 'dashboard_admin:career_services_dashboard' %}?interview_status=scheduled" class="text-[11px] font-semibold text-indigo-700 hover:underline mt-2 inline-block">
+                Schedule & Notes →
+            </a>
+        </div>
+
         <!-- Tasks -->
         <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Weekly Tasks</span>
@@ -80,9 +107,10 @@
 
         <!-- Pending Reviews -->
         <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Review</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Project Deliverables</span>
             <div class="mt-3 flex items-baseline space-x-2">
                 <span class="text-2xl font-black text-amber-600">{{ pending_submissions }}</span>
+                <span class="text-[11px] text-amber-600 font-semibold">pending</span>
             </div>
             <a href="{% url 'dashboard_admin:submission_queue' %}?status=pending" class="text-[11px] font-semibold text-amber-700 hover:underline mt-2 inline-block">
                 Queue →
@@ -91,11 +119,11 @@
 
         <!-- Approved Submissions -->
         <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Approved</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Approved Projects</span>
             <div class="mt-3 flex items-baseline space-x-2">
                 <span class="text-2xl font-black text-emerald-600">{{ approved_submissions }}</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2">Completed</p>
+            <p class="text-[11px] text-slate-400 mt-2">Evaluated</p>
         </div>
     </div>
 

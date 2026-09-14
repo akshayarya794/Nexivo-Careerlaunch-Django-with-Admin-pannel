@@ -1,7 +1,9 @@
 from django import forms
+from django.contrib.auth.models import User
 from internships.models import InternshipProgram, Task, ProjectSubmission
 from live_classes.models import LiveClass
 from domains.models import Domain
+from career_services.models import ResumeReview, MockInterviewSlot
 
 
 class LiveClassAdminForm(forms.ModelForm):
@@ -201,4 +203,80 @@ class CertificateIssueForm(forms.ModelForm):
         self.fields['related_course'].required = False
         self.fields['track_title'].required = False
         self.fields['student'].label_from_instance = lambda obj: f"{obj.get_full_name() or obj.username} ({obj.email})"
+
+
+class ResumeReviewAdminForm(forms.ModelForm):
+    class Meta:
+        model = ResumeReview
+        fields = ['status', 'reviewed_resume_file', 'mentor_feedback']
+        widgets = {
+            'status': forms.Select(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800'
+            }),
+            'reviewed_resume_file': forms.FileInput(attrs={
+                'class': 'block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 border border-slate-200 rounded-xl cursor-pointer bg-slate-50 focus:outline-none',
+                'accept': '.pdf,.docx,.doc'
+            }),
+            'mentor_feedback': forms.Textarea(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'rows': 5,
+                'placeholder': 'Provide structured feedback: ATS readability, action verbs, project presentation, and clear recommendations...'
+            }),
+        }
+
+
+class MockInterviewSlotAdminForm(forms.ModelForm):
+    scheduled_datetime = forms.DateTimeField(
+        widget=forms.DateTimeInput(
+            attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'type': 'datetime-local'
+            },
+            format='%Y-%m-%dT%H:%M'
+        ),
+        input_formats=['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M:%S', '%Y-%m-%d %H:%M']
+    )
+
+    class Meta:
+        model = MockInterviewSlot
+        fields = [
+            'student',
+            'target_domain',
+            'mentor_name',
+            'scheduled_datetime',
+            'meeting_link',
+            'status',
+            'feedback_notes'
+        ]
+        widgets = {
+            'student': forms.Select(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800'
+            }),
+            'target_domain': forms.Select(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800'
+            }),
+            'mentor_name': forms.TextInput(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'placeholder': 'e.g. Mukesh Kumar (Tech Lead / Mentor)'
+            }),
+            'meeting_link': forms.URLInput(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'placeholder': 'https://meet.google.com/xyz-abcd-efg'
+            }),
+            'status': forms.Select(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800'
+            }),
+            'feedback_notes': forms.Textarea(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'rows': 4,
+                'placeholder': 'Detailed evaluation: coding skills, system design answers, communication, and overall hire recommendation...'
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['student'].label_from_instance = lambda obj: f"{obj.get_full_name() or obj.username} ({obj.email})"
+        self.fields['target_domain'].required = False
+        self.fields['target_domain'].empty_label = "-- Optional Domain --"
+        self.fields['feedback_notes'].required = False
 
