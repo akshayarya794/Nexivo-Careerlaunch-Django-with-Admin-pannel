@@ -47,14 +47,29 @@
                 </div>
             </div>
 
-            <!-- Start Action Card -->
+            <!-- Start Action Card with Progress -->
             <div class="lg:col-span-4 bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20 text-center">
                 <p class="text-xs text-indigo-200 uppercase font-semibold tracking-wider mb-2">Self-Paced Learning</p>
-                <p class="text-2xl font-black text-white mb-4">Ready to learn?</p>
+                
+                {% if user.is_authenticated %}
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between text-xs text-indigo-200 font-semibold mb-1">
+                            <span>Course Progress</span>
+                            <span>{{ progress_percentage }}%</span>
+                        </div>
+                        <div class="w-full bg-white/20 rounded-full h-2 overflow-hidden mb-2">
+                            <div class="{% if progress_percentage == 100 %}bg-emerald-400{% else %}bg-indigo-400{% endif %} h-2 rounded-full transition-all" style="width: {{ progress_percentage }}%"></div>
+                        </div>
+                        <p class="text-[11px] text-indigo-200">{{ completed_count }} of {{ total_lessons }} lessons completed</p>
+                    </div>
+                {% else %}
+                    <p class="text-2xl font-black text-white mb-4">Ready to learn?</p>
+                {% endif %}
+
                 {% if first_lesson %}
                 <a href="{% url 'domains:lesson_detail' first_lesson.id %}" class="w-full inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all hover:scale-105 mb-3">
                     <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
-                    <span>Start Lesson 1</span>
+                    <span>{% if progress_percentage == 100 %}Review Course{% elif progress_percentage > 0 %}Resume Learning{% else %}Start Lesson 1{% endif %}</span>
                 </a>
                 {% else %}
                 <button disabled class="w-full py-3.5 rounded-xl bg-slate-700 text-slate-400 font-medium text-sm mb-3">
@@ -94,21 +109,32 @@
                     {% for lesson in module.lessons.all %}
                     <div class="p-4 sm:px-6 flex items-center justify-between hover:bg-indigo-50/40 transition-colors group">
                         <div class="flex items-center space-x-3.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
-                            </div>
+                            {% if lesson.id in completed_lesson_ids %}
+                                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-xs">
+                                    ✓
+                                </div>
+                            {% else %}
+                                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                                </div>
+                            {% endif %}
                             <div>
-                                <h4 class="text-sm font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">
-                                    {{ lesson.title }}
-                                </h4>
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="text-sm font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">
+                                        {{ lesson.title }}
+                                    </h4>
+                                    {% if lesson.id in completed_lesson_ids %}
+                                        <span class="px-2 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Done</span>
+                                    {% endif %}
+                                </div>
                                 {% if lesson.duration_minutes > 0 %}
                                 <span class="text-xs text-slate-400">{{ lesson.duration_minutes }} mins</span>
                                 {% endif %}
                             </div>
                         </div>
 
-                        <a href="{% url 'domains:lesson_detail' lesson.id %}" class="inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-800 px-3 py-1.5 rounded-lg border border-indigo-100 hover:bg-indigo-50 transition-all">
-                            <span>Watch</span>
+                        <a href="{% url 'domains:lesson_detail' lesson.id %}" class="inline-flex items-center text-xs font-bold {% if lesson.id in completed_lesson_ids %}text-emerald-700 hover:text-emerald-800 border border-emerald-200 bg-emerald-50/50{% else %}text-indigo-600 hover:text-indigo-800 border border-indigo-100 hover:bg-indigo-50{% endif %} px-3 py-1.5 rounded-lg transition-all">
+                            <span>{% if lesson.id in completed_lesson_ids %}Rewatch{% else %}Watch{% endif %}</span>
                             <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                         </a>
                     </div>

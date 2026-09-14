@@ -71,3 +71,20 @@ class Lesson(models.Model):
 
     def __str__(self):
         return f"{self.module.title} - {self.title}"
+
+
+class LessonProgress(models.Model):
+    student = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name='lesson_progress')
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='student_progress')
+    is_completed = models.BooleanField(default=True)
+    completed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Lesson Progress'
+        verbose_name_plural = 'Lesson Progress Records'
+        unique_together = ('student', 'lesson')
+
+    def __str__(self):
+        status = "Completed" if self.is_completed else "In Progress"
+        return f"{self.student.username} - {self.lesson.title} ({status})"
+

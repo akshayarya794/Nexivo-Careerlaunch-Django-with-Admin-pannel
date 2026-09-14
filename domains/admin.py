@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Domain, Course, Module, Lesson
+from .models import Domain, Course, Module, Lesson, LessonProgress
+
 
 
 class CourseInline(admin.TabularInline):
@@ -76,3 +77,11 @@ class LessonAdmin(admin.ModelAdmin):
     def get_course(self, obj):
         return obj.module.course.title
     get_course.short_description = 'Course'
+
+
+@admin.register(LessonProgress)
+class LessonProgressAdmin(admin.ModelAdmin):
+    list_display = ('student', 'lesson', 'is_completed', 'completed_at')
+    list_filter = ('is_completed', 'completed_at')
+    search_fields = ('student__username', 'student__email', 'lesson__title')
+

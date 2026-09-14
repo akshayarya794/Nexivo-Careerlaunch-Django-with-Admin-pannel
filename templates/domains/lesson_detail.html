@@ -81,9 +81,28 @@
                 </div>
 
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center space-x-2">
-                        <span class="inline-flex items-center px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                            ✓ Unlocked Lesson
+                    <div class="flex items-center space-x-3">
+                        <!-- Mark as Complete Form / Button -->
+                        <form method="POST" action="{% url 'domains:toggle_lesson_progress' lesson.id %}" class="inline-block">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            {% if is_completed %}
+                                <input type="hidden" name="action" value="uncomplete">
+                                <button type="submit" class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 transition-all shadow-xs">
+                                    <svg class="w-4 h-4 mr-1.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                                    <span>Completed ✓ (Undo)</span>
+                                </button>
+                            {% else %}
+                                <input type="hidden" name="action" value="complete">
+                                <button type="submit" class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all shadow-xs">
+                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    <span>Mark as Complete</span>
+                                </button>
+                            {% endif %}
+                        </form>
+
+                        <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200">
+                            ✓ Enrolled
                         </span>
                     </div>
 
@@ -106,9 +125,11 @@
         <!-- Right: Course Syllabus Sidebar (4 Cols) -->
         <div class="lg:col-span-4">
             <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden sticky top-24">
-                <div class="p-5 bg-slate-50 border-b border-slate-200">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Course Syllabus</span>
-                    <h3 class="text-base font-bold text-slate-900 mt-0.5 truncate">{{ course.title }}</h3>
+                <div class="p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Course Syllabus</span>
+                        <h3 class="text-base font-bold text-slate-900 mt-0.5 truncate">{{ course.title }}</h3>
+                    </div>
                 </div>
 
                 <div class="max-h-[calc(100vh-14rem)] overflow-y-auto divide-y divide-slate-100">
@@ -120,8 +141,12 @@
                         <div class="space-y-1">
                             {% for l in m.lessons.all %}
                             <a href="{% url 'domains:lesson_detail' l.id %}" class="flex items-center justify-between p-2.5 rounded-xl text-xs font-medium transition-all {% if l.id == lesson.id %}bg-indigo-600 text-white font-bold shadow-sm{% else %}text-slate-700 hover:bg-indigo-50 hover:text-indigo-600{% endif %}">
-                                <div class="flex items-center space-x-2.5 truncate">
-                                    <svg class="w-3.5 h-3.5 shrink-0 {% if l.id == lesson.id %}text-white{% else %}text-indigo-500{% endif %}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                                <div class="flex items-center space-x-2 truncate">
+                                    {% if l.id in completed_lesson_ids %}
+                                        <span class="w-4 h-4 rounded-full {% if l.id == lesson.id %}bg-white/20 text-white{% else %}bg-emerald-100 text-emerald-700{% endif %} flex items-center justify-center shrink-0 text-[10px] font-bold">✓</span>
+                                    {% else %}
+                                        <svg class="w-3.5 h-3.5 shrink-0 {% if l.id == lesson.id %}text-white{% else %}text-indigo-500{% endif %}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                                    {% endif %}
                                     <span class="truncate">{{ l.title }}</span>
                                 </div>
                                 {% if l.duration_minutes > 0 %}
@@ -135,6 +160,7 @@
                 </div>
             </div>
         </div>
+
 
     </div>
 </div>

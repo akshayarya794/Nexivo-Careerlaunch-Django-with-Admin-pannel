@@ -136,12 +136,102 @@ def resend_verification_email(request):
     return redirect('dashboard')
 
 
+from django.utils import timezone
+from payments.models import Enrollment, Plan
+from domains.models import Course, LessonProgress
+from domains.permissions import get_user_enrolled_domains
+
+
 @login_required
 def dashboard_view(request):
-    return render(request, 'accounts/dashboard_placeholder.html', {
-        'user': request.user,
-        'profile': getattr(request.user, 'profile', None),
-    })
+    user = request.user
+    profile = getattr(user, 'profile', None)
+
+    active_enrollments = Enrollment.objects.filter(
+        student=user,
+        is_active=True,
+        expiry_date__gt=timezone.now()
+    ).select_related('plan', 'domain')
+
+    has_enrollments = active_enrollments.exists() or user.is_staff or user.is_superuser
+
+    enrolled_courses_data = []
+    total_lessons = 0
+    completed_lessons = 0
+    next_lesson = None
+    featured_plans = []
+
+    if has_enrollments:
+        enrolled_domains = get_user_enrolled_domains(user)
+        courses = Course.objects.filter(
+            domain__in=enrolled_domains,
+            is_active=True
+        ).select_related('domain').prefetch_related('modules__lessons').order_by('domain__name', 'order', 'title')
+
+        user_progress_lesson_ids = set(
+            LessonProgress.objects.filter(
+                student=user,
+                is_completed=True
+            ).values_list('lesson_id', flat=True)
+        )
+
+        for course in courses:
+            all_course_lessons = []
+            for module in course.modules.all():
+                for lesson in module.lessons.all():
+                    all_course_lessons.append(lesson)
+
+            course_lesson_count = len(all_course_lessons)
+            course_completed_count = sum(1 for l in all_course_lessons if l.id in user_progress_lesson_ids)
+
+            pct = round((course_completed_count / course_lesson_count * 100)) if course_lesson_count > 0 else 0
+
+            total_lessons += course_lesson_count
+            completed_lessons += course_completed_count
+
+            # Find resume lesson for this course
+            resume_lesson = None
+            for l in all_course_lessons:
+                if l.id not in user_progress_lesson_ids:
+                    resume_lesson = l
+                    break
+            if not resume_lesson and all_course_lessons:
+                resume_lesson = all_course_lessons[0]
+
+            if not next_lesson and resume_lesson and pct < 100:
+                next_lesson = resume_lesson
+
+            enrolled_courses_data.append({
+                'course': course,
+                'domain': course.domain,
+                'total_lessons': course_lesson_count,
+                'completed_lessons': course_completed_count,
+                'percentage': pct,
+                'resume_lesson': resume_lesson,
+                'is_complete': pct == 100 and course_lesson_count > 0,
+            })
+    else:
+        featured_plans = Plan.objects.filter(is_active=True).order_by('price')[:3]
+
+    overall_percentage = (
+        round((completed_lessons / total_lessons * 100))
+        if total_lessons > 0 else 0
+    )
+
+    context = {
+        'user': user,
+        'profile': profile,
+        'active_enrollments': active_enrollments,
+        'has_enrollments': has_enrollments,
+        'enrolled_courses': enrolled_courses_data,
+        'total_lessons': total_lessons,
+        'completed_lessons': completed_lessons,
+        'overall_percentage': overall_percentage,
+        'next_lesson': next_lesson,
+        'featured_plans': featured_plans,
+    }
+    return render(request, 'accounts/dashboard.html', context)
+
 
 
 # Password Reset Views with custom templates
