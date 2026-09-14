@@ -18,9 +18,46 @@ from django.conf import settings
 
 from .forms import SignUpForm, LoginForm
 from .tokens import email_verification_token
+from .models import EmailOTP
+from django.utils import timezone
+
+
+def mask_email(email):
+    """Returns a masked version of email, e.g. a***v@example.com"""
+    if not email or '@' not in email:
+        return email
+    user_part, domain_part = email.split('@', 1)
+    if len(user_part) <= 2:
+        masked_user = user_part[0] + '*'
+    else:
+        masked_user = user_part[0] + ('*' * (len(user_part) - 2)) + user_part[-1]
+    return f"{masked_user}@{domain_part}"
+
+
+def send_otp_email(request, user, otp_instance):
+    """Dispatches branded 6-digit OTP verification email."""
+    context = {
+        'user': user,
+        'otp_code': otp_instance.otp_code,
+        'validity_minutes': 10,
+        'website_name': 'Naxivo Technology',
+    }
+    subject = f"{otp_instance.otp_code} is your Naxivo verification code"
+    message_text = render_to_string('accounts/emails/otp_email.txt', context)
+    message_html = render_to_string('accounts/emails/otp_email.html', context)
+
+    send_mail(
+        subject=subject,
+        message=message_text,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
+        html_message=message_html,
+        fail_silently=False,
+    )
 
 
 def send_verification_email(request, user):
+    """Legacy token link verification email dispatch."""
     token = email_verification_token.make_token(user)
     uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
     verification_url = request.build_absolute_uri(
@@ -54,12 +91,13 @@ def signup_view(request):
         form = SignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
-            # Send verification link
+            # Generate cryptographically secure 6-digit OTP
+            otp = EmailOTP.generate_otp_for_user(user, validity_minutes=10)
             try:
-                send_verification_email(request, user)
+                send_otp_email(request, user, otp)
                 messages.success(
                     request,
-                    f"Account created successfully! We sent a verification link to {user.email}."
+                    f"Account created! We sent a 6-digit verification code to {user.email}."
                 )
             except Exception as e:
                 messages.warning(
@@ -67,9 +105,9 @@ def signup_view(request):
                     f"Account created, but verification email could not be sent: {e}"
                 )
 
-            # Log user in
-            login(request, user)
-            return redirect('dashboard')
+            # Store user ID in session for unauthenticated OTP verification step
+            request.session['otp_user_id'] = user.id
+            return redirect('verify_otp')
     else:
         form = SignUpForm()
 
@@ -105,6 +143,172 @@ def logout_view(request):
     return redirect('login')
 
 
+def verify_otp_view(request):
+    """
+    Secure 6-digit OTP verification view:
+    - Verifies numeric 6-digit code against latest unused active OTP.
+    - Limits attempts to maximum 5 guesses to prevent brute force.
+    - Enforces 10-minute expiry window.
+    - Marks email_verified=True, single-use invalidation, and logs student in.
+    """
+    user = None
+    if request.user.is_authenticated:
+        user = request.user
+    elif 'otp_user_id' in request.session:
+        try:
+            user = User.objects.get(pk=request.session['otp_user_id'])
+        except User.DoesNotExist:
+            user = None
+
+    if not user:
+        messages.error(request, "Session expired or invalid. Please sign in or register.")
+        return redirect('login')
+
+    if hasattr(user, 'profile') and user.profile.email_verified:
+        messages.info(request, "Your email is already verified.")
+        return redirect('dashboard')
+
+    # Calculate remaining cooldown seconds for resend button
+    latest_otp = EmailOTP.objects.filter(user=user).order_by('-created_at').first()
+    cooldown_remaining = 0
+    if latest_otp:
+        elapsed = (timezone.now() - latest_otp.created_at).total_seconds()
+        if elapsed < 60:
+            cooldown_remaining = int(60 - elapsed)
+
+    if request.method == 'POST':
+        otp_code = request.POST.get('otp_code', '').strip()
+        if not otp_code:
+            # Fallback if submitted as 6 distinct inputs
+            otp_parts = [request.POST.get(f'otp_{i}', '') for i in range(1, 7)]
+            otp_code = ''.join(otp_parts).strip()
+
+        # Remove spaces or hyphens
+        otp_code = otp_code.replace(' ', '').replace('-', '')
+
+        if not otp_code or len(otp_code) != 6 or not otp_code.isdigit():
+            messages.error(request, "Please enter a valid 6-digit verification code.")
+            return render(request, 'accounts/verify_otp.html', {
+                'user': user,
+                'masked_email': mask_email(user.email),
+                'cooldown_remaining': cooldown_remaining,
+            })
+
+        active_otp = EmailOTP.objects.filter(user=user, is_used=False).order_by('-created_at').first()
+
+        if not active_otp:
+            messages.error(request, "No active verification code found. Please request a new code.")
+            return render(request, 'accounts/verify_otp.html', {
+                'user': user,
+                'masked_email': mask_email(user.email),
+                'cooldown_remaining': cooldown_remaining,
+            })
+
+        # Check expiry
+        if timezone.now() > active_otp.expires_at:
+            messages.error(request, "This verification code has expired (10 minutes). Please request a new code.")
+            return render(request, 'accounts/verify_otp.html', {
+                'user': user,
+                'masked_email': mask_email(user.email),
+                'cooldown_remaining': cooldown_remaining,
+            })
+
+        # Check maximum attempts (brute-force defense)
+        if active_otp.attempts >= 5:
+            messages.error(request, "Maximum verification attempts exceeded. Please request a new code.")
+            return render(request, 'accounts/verify_otp.html', {
+                'user': user,
+                'masked_email': mask_email(user.email),
+                'cooldown_remaining': cooldown_remaining,
+            })
+
+        # Check OTP match
+        if active_otp.otp_code != otp_code:
+            active_otp.attempts += 1
+            active_otp.save(update_fields=['attempts'])
+            remaining = 5 - active_otp.attempts
+            if remaining <= 0:
+                messages.error(request, "Invalid OTP. You have exceeded maximum attempts. Please request a new code.")
+            else:
+                messages.error(request, f"Invalid OTP code. You have {remaining} attempt(s) remaining.")
+            return render(request, 'accounts/verify_otp.html', {
+                'user': user,
+                'masked_email': mask_email(user.email),
+                'cooldown_remaining': cooldown_remaining,
+            })
+
+        # Valid OTP! Single-use consume
+        active_otp.is_used = True
+        active_otp.save(update_fields=['is_used'])
+
+        # Mark user profile verified
+        if hasattr(user, 'profile'):
+            user.profile.email_verified = True
+            user.profile.save(update_fields=['email_verified'])
+
+        # Authenticate user if not already logged in
+        if not request.user.is_authenticated:
+            login(request, user)
+
+        # Clear session key
+        if 'otp_user_id' in request.session:
+            del request.session['otp_user_id']
+
+        messages.success(request, "Your email has been verified successfully! Welcome to Naxivo Technology.")
+        return redirect('dashboard')
+
+    return render(request, 'accounts/verify_otp.html', {
+        'user': user,
+        'masked_email': mask_email(user.email),
+        'cooldown_remaining': cooldown_remaining,
+    })
+
+
+def resend_otp_view(request):
+    """
+    Enforces 60-second cooldown rate limit, invalidates previous OTP,
+    generates fresh 6-digit code and dispatches email.
+    """
+    if request.method != 'POST':
+        return redirect('verify_otp')
+
+    user = None
+    if request.user.is_authenticated:
+        user = request.user
+    elif 'otp_user_id' in request.session:
+        try:
+            user = User.objects.get(pk=request.session['otp_user_id'])
+        except User.DoesNotExist:
+            user = None
+
+    if not user:
+        messages.error(request, "Session expired. Please sign in or register.")
+        return redirect('login')
+
+    if hasattr(user, 'profile') and user.profile.email_verified:
+        messages.info(request, "Your email is already verified.")
+        return redirect('dashboard')
+
+    # Rate limiting: 60-second cooldown
+    latest_otp = EmailOTP.objects.filter(user=user).order_by('-created_at').first()
+    if latest_otp:
+        elapsed = (timezone.now() - latest_otp.created_at).total_seconds()
+        if elapsed < 60:
+            wait_seconds = int(60 - elapsed)
+            messages.warning(request, f"Please wait {wait_seconds} seconds before requesting another code.")
+            return redirect('verify_otp')
+
+    # Generate new OTP & dispatch
+    new_otp = EmailOTP.generate_otp_for_user(user, validity_minutes=10)
+    try:
+        send_otp_email(request, user, new_otp)
+        messages.success(request, f"A fresh 6-digit verification code has been sent to {user.email}.")
+    except Exception as e:
+        messages.error(request, f"Failed to send verification code: {e}")
+
+    return redirect('verify_otp')
+
+
 def verify_email_view(request, uidb64, token):
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
@@ -126,14 +330,16 @@ def verify_email_view(request, uidb64, token):
 def resend_verification_email(request):
     if hasattr(request.user, 'profile') and request.user.profile.email_verified:
         messages.info(request, "Your email is already verified.")
+        return redirect('dashboard')
     else:
+        # Generate new OTP, send email, and redirect to verify_otp
+        new_otp = EmailOTP.generate_otp_for_user(request.user, validity_minutes=10)
         try:
-            send_verification_email(request, request.user)
-            messages.success(request, f"A fresh verification email has been sent to {request.user.email}.")
+            send_otp_email(request, request.user, new_otp)
+            messages.success(request, f"A fresh 6-digit verification code has been sent to {request.user.email}.")
         except Exception as e:
             messages.error(request, f"Failed to send email: {e}")
-
-    return redirect('dashboard')
+        return redirect('verify_otp')
 
 
 from django.utils import timezone

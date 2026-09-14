@@ -1,0 +1,8 @@
+Welcome to Naxivo Technology, {{ user.first_name|default:user.username }}!
+
+Your 6-digit email verification code is:
+{{ otp_code }}
+
+This code is valid for {{ validity_minutes|default:"10" }} minutes. Please do not share this code with anyone.
+
+If you did not register for Naxivo Technology, please disregard this email.

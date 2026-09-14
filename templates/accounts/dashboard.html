@@ -18,13 +18,18 @@
                 <div>
                     <h3 class="text-sm font-bold text-amber-900">Verify your email address</h3>
                     <p class="text-xs text-amber-700 mt-0.5">
-                        A verification link was sent to <span class="font-semibold">{{ user.email }}</span>. Check your inbox to unlock your complete student profile.
+                        Please enter your 6-digit security OTP to verify <span class="font-semibold">{{ user.email }}</span> and unlock all platform features.
                     </p>
                 </div>
             </div>
-            <a href="{% url 'resend_verification_email' %}" class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-amber-900 bg-amber-200/80 hover:bg-amber-300 transition-colors shadow-xs shrink-0">
-                Resend Verification Link
-            </a>
+            <div class="flex items-center space-x-2 shrink-0">
+                <a href="{% url 'verify_otp' %}" class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 transition-colors shadow-sm">
+                    Enter 6-Digit Code
+                </a>
+                <a href="{% url 'resend_verification_email' %}" class="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-amber-900 bg-amber-200/80 hover:bg-amber-300 transition-colors">
+                    Resend Code
+                </a>
+            </div>
         </div>
     {% endif %}
 

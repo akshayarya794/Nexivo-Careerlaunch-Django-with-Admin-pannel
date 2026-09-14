@@ -35,3 +35,13 @@ class ProfileAdmin(admin.ModelAdmin):
     list_filter = ('email_verified', 'graduation_year', 'city', 'created_at')
     search_fields = ('user__username', 'user__email', 'user__first_name', 'user__last_name', 'phone_number', 'college_name', 'city')
     date_hierarchy = 'created_at'
+
+
+from .models import EmailOTP
+
+@admin.register(EmailOTP)
+class EmailOTPAdmin(admin.ModelAdmin):
+    list_display = ('user', 'otp_code', 'created_at', 'expires_at', 'attempts', 'is_used')
+    list_filter = ('is_used', 'created_at')
+    search_fields = ('user__username', 'user__email', 'otp_code')
+    readonly_fields = ('created_at',)
