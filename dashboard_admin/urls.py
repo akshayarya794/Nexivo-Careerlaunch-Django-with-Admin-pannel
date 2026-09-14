@@ -30,5 +30,10 @@ urlpatterns = [
     path('career-services/mock-interviews/create/', views.admin_mock_interview_create, name='admin_mock_interview_create'),
     path('career-services/mock-interviews/<int:interview_id>/edit/', views.admin_mock_interview_edit, name='admin_mock_interview_edit'),
     path('career-services/mock-interviews/<int:interview_id>/delete/', views.admin_mock_interview_delete, name='admin_mock_interview_delete'),
+    path('revenue/', views.revenue_analytics_dashboard, name='revenue_dashboard'),
+    path('students/', views.student_list_view, name='student_list'),
+    path('students/<int:student_id>/', views.student_detail_view, name='student_detail'),
+    path('students/<int:student_id>/toggle-status/', views.student_toggle_status, name='student_toggle_status'),
+    path('emails/', views.admin_email_broadcast, name='email_broadcast'),
 ]
 

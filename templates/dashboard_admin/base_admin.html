@@ -34,13 +34,16 @@
             </div>
 
             <!-- Nav Links -->
-            <nav class="hidden md:flex items-center space-x-6 text-xs font-bold text-slate-300">
+            <nav class="hidden lg:flex items-center space-x-5 text-xs font-bold text-slate-300">
                 <a href="{% url 'dashboard_admin:admin_dashboard' %}" class="hover:text-white transition-colors">Overview</a>
+                <a href="{% url 'dashboard_admin:revenue_dashboard' %}" class="text-emerald-400 hover:text-emerald-300 transition-colors">Revenue ↗</a>
+                <a href="{% url 'dashboard_admin:student_list' %}" class="hover:text-white transition-colors">Students</a>
                 <a href="{% url 'dashboard_admin:internship_list' %}" class="hover:text-white transition-colors">Programs</a>
                 <a href="{% url 'dashboard_admin:live_class_list' %}" class="hover:text-white transition-colors">Live Classes</a>
                 <a href="{% url 'dashboard_admin:certificate_list' %}" class="hover:text-white transition-colors">Certificates</a>
-                <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="hover:text-white transition-colors">Career Services</a>
-                <a href="{% url 'dashboard_admin:submission_queue' %}" class="hover:text-white transition-colors">Review Queue</a>
+                <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="hover:text-white transition-colors">Career</a>
+                <a href="{% url 'dashboard_admin:email_broadcast' %}" class="hover:text-white transition-colors">Emails</a>
+                <a href="{% url 'dashboard_admin:submission_queue' %}" class="hover:text-white transition-colors">Queue</a>
                 <a href="/admin/" class="text-slate-400 hover:text-slate-200 transition-colors">Django Admin ↗</a>
                 <a href="{% url 'dashboard' %}" class="text-indigo-400 hover:text-indigo-300 transition-colors">Student Portal ↗</a>
             </nav>

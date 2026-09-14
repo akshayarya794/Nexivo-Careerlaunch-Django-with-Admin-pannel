@@ -16,17 +16,23 @@
             </p>
         </div>
         <div class="flex items-center space-x-3 flex-wrap gap-y-2">
-            <a href="{% url 'dashboard_admin:submission_queue' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 shadow-xs transition-all">
+            <a href="{% url 'dashboard_admin:revenue_dashboard' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 shadow-xs transition-all">
+                📈 Revenue Analytics ↗
+            </a>
+            <a href="{% url 'dashboard_admin:student_list' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-slate-800 bg-white hover:bg-slate-100 border border-slate-300 shadow-xs transition-all">
+                👥 Students Directory
+            </a>
+            <a href="{% url 'dashboard_admin:email_broadcast' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 shadow-xs transition-all">
+                ✉️ Send Emails
+            </a>
+            <a href="{% url 'dashboard_admin:submission_queue' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 shadow-xs transition-all">
                 Project Reviews ({{ pending_submissions }})
             </a>
             <a href="{% url 'dashboard_admin:career_services_dashboard' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 shadow-xs transition-all">
-                Career Services ({{ pending_resumes }} resumes)
+                Career Services ({{ pending_resumes }})
             </a>
             <a href="{% url 'dashboard_admin:certificate_issue' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 shadow-xs transition-all">
-                + Issue Certificate
-            </a>
-            <a href="{% url 'dashboard_admin:live_class_create' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 shadow-xs transition-all">
-                + Schedule Live Class
+                + Certificate
             </a>
             <a href="{% url 'dashboard_admin:internship_create' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all">
                 + Create Program

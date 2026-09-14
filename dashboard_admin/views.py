@@ -1,15 +1,25 @@
+import json
+from decimal import Decimal
 from functools import wraps
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.contrib import messages
 from django.utils import timezone
-from django.db.models import Count, Q
+from django.conf import settings
+from django.contrib.auth.models import User
+from django.core.mail import send_mail
+from django.core.paginator import Paginator
+from django.db.models import Count, Q, Sum, Avg
+from django.db.models.functions import TruncMonth, Coalesce
+
 from internships.models import InternshipProgram, Task, ProjectSubmission
 from live_classes.models import LiveClass
 from certificates.models import Certificate
 from certificates.services import generate_certificate_pdf
 from career_services.models import ResumeReview, MockInterviewSlot
-from domains.models import Domain
+from domains.models import Domain, Course, Lesson, LessonProgress
+from payments.models import Order, Plan, Enrollment
+from .models import EmailBroadcastLog
 from .forms import (
     InternshipProgramAdminForm,
     TaskAdminForm,
@@ -18,6 +28,7 @@ from .forms import (
     CertificateIssueForm,
     ResumeReviewAdminForm,
     MockInterviewSlotAdminForm,
+    AdminEmailBroadcastForm,
 )
 
 
@@ -807,5 +818,449 @@ def admin_mock_interview_delete(request, interview_id):
         interview.delete()
         messages.success(request, f"Mock interview slot for {student_name} was deleted successfully.")
     return redirect('dashboard_admin:career_services_dashboard')
+
+
+# ===================================================
+# Milestone 9: Admin Analytics, Student Directory & Emails
+# ===================================================
+
+@staff_required
+def revenue_analytics_dashboard(request):
+    """
+    PRD Section 10.9: Custom Revenue Analytics Dashboard.
+    Visualized via Chart.js with comprehensive KPIs, revenue by plan, monthly trend,
+    revenue by domain, and signups vs paid conversions.
+    """
+    paid_orders = Order.objects.filter(status='paid')
+
+    # Core High-Level KPIs
+    total_revenue = paid_orders.aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
+    total_paid_orders = paid_orders.count()
+    aov = (total_revenue / total_paid_orders) if total_paid_orders > 0 else Decimal('0.00')
+
+    total_signups = User.objects.filter(is_staff=False).count()
+    paying_students_count = paid_orders.values('student').distinct().count()
+    conversion_rate = (paying_students_count / total_signups * 100) if total_signups > 0 else 0.0
+
+    # 1. Revenue by Plan
+    plan_stats = Plan.objects.annotate(
+        paid_revenue=Coalesce(Sum('orders__amount', filter=Q(orders__status='paid')), Decimal(0)),
+        order_count=Count('orders', filter=Q(orders__status='paid'))
+    ).order_by('-paid_revenue')
+
+    plan_chart_labels = []
+    plan_chart_data = []
+    plan_chart_colors = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6']
+
+    plan_breakdown = []
+    for idx, p in enumerate(plan_stats):
+        rev = float(p.paid_revenue)
+        pct = (p.paid_revenue / total_revenue * 100) if total_revenue > 0 else 0
+        plan_chart_labels.append(p.name)
+        plan_chart_data.append(rev)
+        plan_breakdown.append({
+            'name': p.name,
+            'price': p.price,
+            'orders': p.order_count,
+            'revenue': p.paid_revenue,
+            'percentage': round(pct, 1),
+            'color': plan_chart_colors[idx % len(plan_chart_colors)]
+        })
+
+    # 2. Revenue by Month
+    monthly_stats = paid_orders.annotate(
+        month=TruncMonth('created_at')
+    ).values('month').annotate(
+        revenue=Sum('amount'),
+        order_count=Count('id')
+    ).order_by('month')
+
+    monthly_labels = []
+    monthly_data = []
+    for m in monthly_stats:
+        if m['month']:
+            monthly_labels.append(m['month'].strftime('%b %Y'))
+            monthly_data.append(float(m['revenue']))
+
+    if not monthly_labels:
+        monthly_labels = [timezone.now().strftime('%b %Y')]
+        monthly_data = [0.0]
+
+    # 3. Revenue by Domain
+    domain_stats = Domain.objects.annotate(
+        domain_revenue=Coalesce(Sum('orders__amount', filter=Q(orders__status='paid')), Decimal(0)),
+        orders_count=Count('orders', filter=Q(orders__status='paid'))
+    ).order_by('-domain_revenue')
+
+    domain_labels = []
+    domain_data = []
+    for d in domain_stats:
+        domain_labels.append(d.name)
+        domain_data.append(float(d.domain_revenue))
+
+    unassigned_domain_rev = paid_orders.filter(domain__isnull=True).aggregate(s=Sum('amount'))['s'] or Decimal('0.00')
+    if unassigned_domain_rev > 0:
+        domain_labels.append('Multi-Track / General')
+        domain_data.append(float(unassigned_domain_rev))
+
+    # 4. Signups vs Paid Conversions Trend (Monthly)
+    signup_stats = User.objects.filter(is_staff=False).annotate(
+        month=TruncMonth('date_joined')
+    ).values('month').annotate(
+        signup_count=Count('id')
+    ).order_by('month')
+
+    all_months = sorted(list(set(
+        [m['month'] for m in monthly_stats if m['month']] +
+        [s['month'] for s in signup_stats if s['month']]
+    )))
+    if not all_months:
+        all_months = [timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)]
+
+    comparison_labels = []
+    comparison_signups = []
+    comparison_paid = []
+
+    signup_dict = {s['month']: s['signup_count'] for s in signup_stats if s['month']}
+    paid_dict = {m['month']: m['order_count'] for m in monthly_stats if m['month']}
+
+    for m in all_months:
+        comparison_labels.append(m.strftime('%b %Y'))
+        comparison_signups.append(signup_dict.get(m, 0))
+        comparison_paid.append(paid_dict.get(m, 0))
+
+    # Recent Transactions
+    recent_transactions = paid_orders.select_related('student', 'plan', 'domain').order_by('-created_at')[:15]
+
+    context = {
+        'total_revenue': total_revenue,
+        'total_paid_orders': total_paid_orders,
+        'aov': aov,
+        'total_signups': total_signups,
+        'paying_students_count': paying_students_count,
+        'conversion_rate': round(conversion_rate, 1),
+        'plan_breakdown': plan_breakdown,
+        'recent_transactions': recent_transactions,
+        # Chart JSON Payloads
+        'plan_chart_labels_json': json.dumps(plan_chart_labels),
+        'plan_chart_data_json': json.dumps(plan_chart_data),
+        'monthly_labels_json': json.dumps(monthly_labels),
+        'monthly_data_json': json.dumps(monthly_data),
+        'domain_labels_json': json.dumps(domain_labels),
+        'domain_data_json': json.dumps(domain_data),
+        'comparison_labels_json': json.dumps(comparison_labels),
+        'comparison_signups_json': json.dumps(comparison_signups),
+        'comparison_paid_json': json.dumps(comparison_paid),
+    }
+    return render(request, 'dashboard_admin/revenue_dashboard.html', context)
+
+
+@staff_required
+def student_list_view(request):
+    """
+    PRD Section 10.1: Searchable, filterable student management directory.
+    Filters by domain, plan, enrollment status, account status, and keyword search.
+    """
+    students = User.objects.filter(is_staff=False).select_related('profile').prefetch_related(
+        'enrollments__plan', 'enrollments__domain', 'lesson_progress'
+    ).order_by('-date_joined')
+
+    total_lessons_count = Lesson.objects.count()
+
+    q = request.GET.get('q', '').strip()
+    domain_filter = request.GET.get('domain', '').strip()
+    plan_filter = request.GET.get('plan', '').strip()
+    enrollment_status = request.GET.get('status', '').strip()
+    account_status = request.GET.get('account_status', '').strip()
+
+    if q:
+        students = students.filter(
+            Q(username__icontains=q) |
+            Q(first_name__icontains=q) |
+            Q(last_name__icontains=q) |
+            Q(email__icontains=q) |
+            Q(profile__phone_number__icontains=q) |
+            Q(profile__college_name__icontains=q)
+        ).distinct()
+
+    if domain_filter:
+        students = students.filter(enrollments__domain__slug=domain_filter, enrollments__is_active=True).distinct()
+
+    if plan_filter:
+        students = students.filter(enrollments__plan__slug=plan_filter, enrollments__is_active=True).distinct()
+
+    now = timezone.now()
+    if enrollment_status == 'active':
+        students = students.filter(enrollments__is_active=True, enrollments__expiry_date__gt=now).distinct()
+    elif enrollment_status == 'expired':
+        students = students.filter(enrollments__expiry_date__lte=now).exclude(enrollments__expiry_date__gt=now).distinct()
+    elif enrollment_status == 'no_plan':
+        students = students.filter(enrollments__isnull=True).distinct()
+
+    if account_status == 'active':
+        students = students.filter(is_active=True)
+    elif account_status == 'disabled':
+        students = students.filter(is_active=False)
+
+    total_filtered_count = students.count()
+
+    paginator = Paginator(students, 20)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    for s in page_obj:
+        active_enr = s.enrollments.filter(is_active=True, expiry_date__gt=now).first()
+        s.current_enrollment = active_enr
+        completed_count = s.lesson_progress.filter(is_completed=True).count()
+        s.progress_percent = int((completed_count / total_lessons_count * 100)) if total_lessons_count > 0 else 0
+
+    domains = Domain.objects.filter(is_active=True)
+    plans = Plan.objects.filter(is_active=True)
+
+    context = {
+        'students': page_obj,
+        'page_obj': page_obj,
+        'total_count': total_filtered_count,
+        'domains': domains,
+        'plans': plans,
+        'selected_q': q,
+        'selected_domain': domain_filter,
+        'selected_plan': plan_filter,
+        'selected_status': enrollment_status,
+        'selected_account_status': account_status,
+    }
+    return render(request, 'dashboard_admin/student_list.html', context)
+
+
+@staff_required
+def student_detail_view(request, student_id):
+    """
+    Complete 360° student dossier:
+    Profile, enrollments, course progress, deliverables, certificates, career services, and order history.
+    """
+    student = get_object_or_404(User.objects.select_related('profile'), id=student_id)
+
+    # Enrollments
+    enrollments = student.enrollments.select_related('plan', 'domain', 'order').all()
+
+    # Progress
+    total_lessons = Lesson.objects.count()
+    completed_lessons = student.lesson_progress.filter(is_completed=True).count()
+    overall_progress = int((completed_lessons / total_lessons * 100)) if total_lessons > 0 else 0
+
+    # Course-level progress
+    courses = Course.objects.filter(is_active=True).select_related('domain')
+    course_progress_list = []
+    for c in courses:
+        c_lessons = Lesson.objects.filter(module__course=c).count()
+        c_completed = student.lesson_progress.filter(lesson__module__course=c, is_completed=True).count()
+        c_pct = int((c_completed / c_lessons * 100)) if c_lessons > 0 else 0
+        if c_completed > 0:
+            course_progress_list.append({
+                'course': c,
+                'total_lessons': c_lessons,
+                'completed_lessons': c_completed,
+                'percentage': c_pct
+            })
+
+    # Submissions
+    submissions = student.project_submissions.select_related('task__internship_program', 'reviewed_by').all()
+
+    # Certificates
+    certificates = student.certificates.all()
+
+    # Career Services
+    resumes = student.resume_reviews.select_related('reviewed_by').all()
+    mock_interviews = student.mock_interviews.select_related('target_domain').all()
+
+    # Orders / Payments
+    orders = student.orders.select_related('plan', 'domain').all()
+
+    context = {
+        'student': student,
+        'enrollments': enrollments,
+        'overall_progress': overall_progress,
+        'completed_lessons': completed_lessons,
+        'total_lessons': total_lessons,
+        'course_progress_list': course_progress_list,
+        'submissions': submissions,
+        'certificates': certificates,
+        'resumes': resumes,
+        'mock_interviews': mock_interviews,
+        'orders': orders,
+    }
+    return render(request, 'dashboard_admin/student_detail.html', context)
+
+
+@staff_required
+def student_toggle_status(request, student_id):
+    """
+    Toggle a student's active status (Activate / Deactivate account access).
+    """
+    student = get_object_or_404(User, id=student_id)
+    if request.method == 'POST':
+        if student == request.user:
+            messages.error(request, "You cannot deactivate your own administrative account.")
+            return redirect('dashboard_admin:student_detail', student_id=student.id)
+
+        student.is_active = not student.is_active
+        student.save(update_fields=['is_active'])
+        status_text = "activated" if student.is_active else "deactivated"
+        messages.success(request, f"Student account for {student.username} has been {status_text}.")
+
+    return redirect('dashboard_admin:student_detail', student_id=student.id)
+
+
+@staff_required
+def admin_email_broadcast(request):
+    """
+    PRD Section 10.8: Send templated or bulk emails to individual students or filtered segments.
+    Uses Django's email backend (console backend for local development, SMTP in production).
+    """
+    initial_data = {}
+    recipient_param = request.GET.get('recipient', '').strip()
+    if recipient_param:
+        initial_data['recipient_segment'] = 'individual'
+        initial_data['individual_email'] = recipient_param
+
+    template_param = request.GET.get('template', '').strip()
+    if template_param in ['welcome', 'payment_confirmation', 'certificate_issued', 'live_class_reminder', 'task_checkin']:
+        initial_data['email_template'] = template_param
+
+    if request.method == 'POST':
+        form = AdminEmailBroadcastForm(request.POST)
+        if form.is_valid():
+            segment = form.cleaned_data['recipient_segment']
+            target_domain = form.cleaned_data.get('domain')
+            indiv_email = form.cleaned_data.get('individual_email', '').strip()
+            template_choice = form.cleaned_data['email_template']
+            raw_subject = form.cleaned_data['subject']
+            raw_body = form.cleaned_data['body']
+
+            now = timezone.now()
+            recipients = []
+            if segment == 'individual':
+                user = User.objects.filter(email__iexact=indiv_email).first()
+                if user:
+                    recipients = [user]
+                else:
+                    class TempRecipient:
+                        def __init__(self, email):
+                            self.email = email
+                            self.username = email.split('@')[0]
+                            self.first_name = ''
+                            self.last_name = ''
+                        def get_full_name(self):
+                            return self.username
+                    recipients = [TempRecipient(indiv_email)]
+            elif segment == 'all_students':
+                recipients = list(User.objects.filter(is_staff=False, is_active=True))
+            elif segment == 'all_enrolled':
+                recipients = list(User.objects.filter(
+                    enrollments__is_active=True,
+                    enrollments__expiry_date__gt=now
+                ).distinct())
+            elif segment == 'basic_plan':
+                recipients = list(User.objects.filter(
+                    enrollments__is_active=True,
+                    enrollments__expiry_date__gt=now,
+                    enrollments__plan__slug__icontains='basic'
+                ).distinct())
+            elif segment == 'internship_plan':
+                recipients = list(User.objects.filter(
+                    enrollments__is_active=True,
+                    enrollments__expiry_date__gt=now,
+                    enrollments__plan__slug__icontains='internship'
+                ).distinct())
+            elif segment == 'premium_plan':
+                recipients = list(User.objects.filter(
+                    enrollments__is_active=True,
+                    enrollments__expiry_date__gt=now,
+                    enrollments__plan__slug__icontains='premium'
+                ).distinct())
+            elif segment == 'domain' and target_domain:
+                recipients = list(User.objects.filter(
+                    enrollments__is_active=True,
+                    enrollments__expiry_date__gt=now,
+                    enrollments__domain=target_domain
+                ).distinct())
+            elif segment == 'unverified':
+                recipients = list(User.objects.filter(
+                    is_staff=False,
+                    profile__email_verified=False
+                ).distinct())
+
+            if not recipients:
+                messages.warning(request, f"No active students found matching segment '{segment}'. No emails were sent.")
+                return redirect('dashboard_admin:email_broadcast')
+
+            sent_count = 0
+            website_url = request.build_absolute_uri('/')[:-1]
+
+            for r in recipients:
+                name = r.get_full_name() or r.username
+                email = r.email
+                domain_name = getattr(target_domain, 'name', 'Your Enrolled Track')
+                plan_name = "CareerLaunch Plan"
+                if hasattr(r, 'enrollments'):
+                    first_enr = r.enrollments.filter(is_active=True).first()
+                    if first_enr and first_enr.plan:
+                        plan_name = first_enr.plan.name
+                    if first_enr and first_enr.domain:
+                        domain_name = first_enr.domain.name
+
+                personalized_subject = (raw_subject
+                    .replace('{name}', name)
+                    .replace('{email}', email)
+                    .replace('{domain}', domain_name)
+                    .replace('{plan}', plan_name)
+                    .replace('{website}', website_url))
+
+                personalized_body = (raw_body
+                    .replace('{name}', name)
+                    .replace('{email}', email)
+                    .replace('{domain}', domain_name)
+                    .replace('{plan}', plan_name)
+                    .replace('{website}', website_url))
+
+                try:
+                    send_mail(
+                        subject=personalized_subject,
+                        message=personalized_body,
+                        from_email=settings.DEFAULT_FROM_EMAIL,
+                        recipient_list=[email],
+                        fail_silently=False,
+                    )
+                    sent_count += 1
+                except Exception:
+                    pass
+
+            EmailBroadcastLog.objects.create(
+                sender=request.user,
+                recipient_segment=segment,
+                recipient_count=sent_count,
+                target_summary=indiv_email if segment == 'individual' else f"{segment} ({sent_count} sent)",
+                template_used=template_choice,
+                subject=raw_subject,
+                body=raw_body,
+            )
+
+            messages.success(
+                request,
+                f"Successfully sent email broadcast '{raw_subject}' to {sent_count} recipient(s)!"
+            )
+            return redirect('dashboard_admin:email_broadcast')
+        else:
+            messages.error(request, "Please correct the errors in the email form.")
+    else:
+        form = AdminEmailBroadcastForm(initial=initial_data)
+
+    past_logs = EmailBroadcastLog.objects.select_related('sender').all()[:15]
+
+    context = {
+        'form': form,
+        'past_logs': past_logs,
+    }
+    return render(request, 'dashboard_admin/email_broadcast.html', context)
 
 

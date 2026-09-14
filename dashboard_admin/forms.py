@@ -280,3 +280,83 @@ class MockInterviewSlotAdminForm(forms.ModelForm):
         self.fields['target_domain'].empty_label = "-- Optional Domain --"
         self.fields['feedback_notes'].required = False
 
+
+class AdminEmailBroadcastForm(forms.Form):
+    SEGMENT_CHOICES = (
+        ('all_students', 'All Registered Students'),
+        ('all_enrolled', 'All Active Enrolled Students'),
+        ('basic_plan', 'Basic Plan Students'),
+        ('internship_plan', 'Internship Plan Students'),
+        ('premium_plan', 'Premium Career Plan Students'),
+        ('domain', 'Students by Specific Domain'),
+        ('unverified', 'Unverified Accounts'),
+        ('individual', 'Individual Student (specify email)'),
+    )
+
+    TEMPLATE_CHOICES = (
+        ('custom', 'Custom / Blank Email'),
+        ('welcome', 'Welcome & Onboarding Guide'),
+        ('payment_confirmation', 'Payment Confirmation & Course Unlocked'),
+        ('certificate_issued', 'Certificate Issued Announcement'),
+        ('live_class_reminder', 'Live Masterclass Reminder'),
+        ('task_checkin', 'Weekly Internship Milestone Check-in'),
+    )
+
+    recipient_segment = forms.ChoiceField(
+        choices=SEGMENT_CHOICES,
+        initial='all_enrolled',
+        widget=forms.Select(attrs={
+            'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800'
+        })
+    )
+    domain = forms.ModelChoiceField(
+        queryset=Domain.objects.filter(is_active=True),
+        required=False,
+        empty_label="-- Select Domain (Required if filtering by Domain) --",
+        widget=forms.Select(attrs={
+            'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800'
+        })
+    )
+    individual_email = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+            'placeholder': 'student@example.com (Required if segment is Individual)'
+        })
+    )
+    email_template = forms.ChoiceField(
+        choices=TEMPLATE_CHOICES,
+        initial='custom',
+        widget=forms.Select(attrs={
+            'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+            'id': 'template-selector'
+        })
+    )
+    subject = forms.CharField(
+        max_length=200,
+        widget=forms.TextInput(attrs={
+            'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+            'placeholder': 'e.g. Important Update: Live Masterclass Schedule'
+        })
+    )
+    body = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-mono text-xs',
+            'rows': 10,
+            'placeholder': 'Write your email body here. Available variables: {name}, {email}, {domain}, {plan}, {website}'
+        })
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        segment = cleaned_data.get('recipient_segment')
+        if segment == 'individual':
+            email = cleaned_data.get('individual_email', '').strip()
+            if not email:
+                self.add_error('individual_email', "Please enter a valid student email address for individual delivery.")
+        elif segment == 'domain':
+            domain = cleaned_data.get('domain')
+            if not domain:
+                self.add_error('domain', "Please select a target domain for domain-specific delivery.")
+        return cleaned_data
+

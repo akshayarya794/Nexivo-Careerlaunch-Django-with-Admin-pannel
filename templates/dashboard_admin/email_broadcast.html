@@ -1,0 +1,253 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}Email Broadcast Dispatcher — Admin Portal{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="flex items-center space-x-2 text-xs font-semibold text-slate-400 mb-1">
+                <a href="{% url 'dashboard_admin:admin_dashboard' %}" class="hover:text-indigo-600">Overview</a>
+                <span>/</span>
+                <span class="text-slate-700">Email Broadcast</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Templated & Segmented Email Dispatcher
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Dispatch personalized announcements, class reminders, and milestone notices to filtered student groups or individual learners.
+            </p>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <a href="{% url 'dashboard_admin:student_list' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl font-bold text-xs text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-xs transition-all">
+                👥 Browse Student Directory
+            </a>
+        </div>
+    </div>
+
+    <!-- Email Composer Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <h2 class="text-base font-bold text-slate-900 mb-1">Compose Email Broadcast</h2>
+        <p class="text-xs text-slate-500 mb-6">Select a target cohort, choose a pre-formatted template, or compose a custom message.</p>
+
+        <form method="post" class="space-y-6" id="broadcast-form">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <!-- Recipient Segment -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Target Recipient Segment <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.recipient_segment }}
+                    {% if form.recipient_segment.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.recipient_segment.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Template Selector -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Pre-Built Email Template
+                    </label>
+                    {{ form.email_template }}
+                    {% if form.email_template.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.email_template.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Domain (Conditional) -->
+                <div id="domain-wrapper">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Specific Technical Domain
+                    </label>
+                    {{ form.domain }}
+                    <p class="text-[11px] text-slate-400 mt-1">Required if recipient segment is set to Domain.</p>
+                    {% if form.domain.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.domain.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Individual Email (Conditional) -->
+                <div id="individual-wrapper">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Individual Student Email
+                    </label>
+                    {{ form.individual_email }}
+                    <p class="text-[11px] text-slate-400 mt-1">Required if recipient segment is set to Individual.</p>
+                    {% if form.individual_email.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.individual_email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Subject Line -->
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Email Subject Line <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.subject }}
+                    {% if form.subject.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.subject.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Body -->
+                <div class="sm:col-span-2">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                            Message Body <span class="text-rose-500">*</span>
+                        </label>
+                        <span class="text-[11px] text-indigo-600 font-semibold">
+                            Supports personal variables: <code>{name}</code>, <code>{email}</code>, <code>{domain}</code>, <code>{plan}</code>, <code>{website}</code>
+                        </span>
+                    </div>
+                    {{ form.body }}
+                    {% if form.body.errors %}
+                        <p class="text-xs text-rose-500 mt-1">{{ form.body.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Dynamic Placeholders Helper Pill Box -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div class="text-xs font-bold text-slate-700 mb-2">💡 Dynamic Template Placeholders:</div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-indigo-600">{name} — Candidate Full Name or Username</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-indigo-600">{email} — Student Registered Email</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-indigo-600">{domain} — Technical Domain Name</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-indigo-600">{plan} — Active Plan Name</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-indigo-600">{website} — Base Portal URL</span>
+                </div>
+            </div>
+
+            <div class="pt-4 flex items-center justify-between border-t border-slate-100">
+                <a href="{% url 'dashboard_admin:admin_dashboard' %}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                    Cancel
+                </a>
+                <button type="submit" onclick="return confirm('Confirm sending this email broadcast to the selected audience?');" class="inline-flex items-center px-6 py-3 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all">
+                    🚀 Dispatch Email Broadcast
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Past Email Transmissions Log -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200">
+            <h2 class="text-base font-bold text-slate-900">Recent Broadcast Transmissions</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Audit log of sent bulk and templated emails</p>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                    <tr>
+                        <th class="px-5 py-3">Subject</th>
+                        <th class="px-5 py-3">Audience Segment</th>
+                        <th class="px-5 py-3">Recipient Count</th>
+                        <th class="px-5 py-3">Template Used</th>
+                        <th class="px-5 py-3">Sent By</th>
+                        <th class="px-5 py-3">Date & Time</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for log in past_logs %}
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-5 py-3.5 font-bold text-slate-800">{{ log.subject }}</td>
+                            <td class="px-5 py-3.5 font-semibold text-slate-700">
+                                {{ log.get_recipient_segment_display }}
+                                {% if log.target_summary %}
+                                    <div class="text-[10px] text-slate-400">{{ log.target_summary }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="px-5 py-3.5 font-black text-indigo-600">{{ log.recipient_count }}</td>
+                            <td class="px-5 py-3.5 text-slate-500">{{ log.template_used|default:"Custom" }}</td>
+                            <td class="px-5 py-3.5 text-slate-600">{{ log.sender.get_full_name|default:log.sender.username|default:"Admin" }}</td>
+                            <td class="px-5 py-3.5 text-slate-400 whitespace-nowrap">{{ log.sent_at|date:"d M Y, h:i A" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-5 py-6 text-center text-slate-400">
+                                No email broadcasts recorded in log.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- JavaScript Template Auto-Injection -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const templates = {
+        'welcome': {
+            'subject': 'Welcome to Naxivo Technology — Getting Started with Your Career Launchpad',
+            'body': "Hi {name},\n\nWelcome to Naxivo Technology! We are thrilled to have you join our industry-aligned learning ecosystem.\n\nHere is how to get the most out of your launchpad:\n1. Explore your enrolled courses and video lessons at {website}/domains/\n2. Access study notes and cheat sheets in the Study Materials repository\n3. Complete weekly practical assignments and track your completion progress\n\nIf you need any guidance, our mentor team is here to support you at every step.\n\nBest regards,\nThe Naxivo Technology Team"
+        },
+        'payment_confirmation': {
+            'subject': 'Payment Received — Your Course Access is Now Active!',
+            'body': "Dear {name},\n\nThank you for enrolling in Naxivo Technology! We have successfully received your payment for the {plan}.\n\nYour learning access has been fully activated. You can now access all syllabus modules, live class links, and practical internship projects directly from your student dashboard: {website}/dashboard/\n\nHappy learning,\nNaxivo Billing & Admissions Team"
+        },
+        'certificate_issued': {
+            'subject': 'Congratulations! Your Official Certificate is Ready',
+            'body': "Dear {name},\n\nCongratulations on successfully completing your milestone at Naxivo Technology!\n\nYour verifiable certificate has been generated and approved. You can view, verify, and download your PDF certificate here:\n{website}/certificates/\n\nBe sure to add your credential ID to your LinkedIn profile and resume!\n\nWarm regards,\nDirector of Academics, Naxivo Technology"
+        },
+        'live_class_reminder': {
+            'subject': 'Reminder: Upcoming Live Masterclass with Industry Mentor',
+            'body': "Hi {name},\n\nThis is a friendly reminder that an interactive Live Masterclass is scheduled soon for your domain ({domain}).\n\nJoin your mentor live to deep-dive into practical concepts and ask technical questions in real-time. Access the meeting link from your Live Classes tab:\n{website}/live-classes/\n\nSee you in class!\nNaxivo Mentorship Team"
+        },
+        'task_checkin': {
+            'subject': 'Weekly Project Milestone Check-in — Naxivo Internship',
+            'body': "Hi {name},\n\nWe hope you are making great progress on your virtual internship tasks this week.\n\nPlease ensure you review the task rubric and submit your code repository / deployment URL before the due date. Our technical mentors review submissions weekly and provide line-by-line feedback.\n\nSubmit your deliverable at: {website}/internship/\n\nBest,\nInternship Program Coordinator"
+        }
+    };
+
+    const templateSelector = document.getElementById('template-selector');
+    const subjectInput = document.querySelector('input[name="subject"]');
+    const bodyTextarea = document.querySelector('textarea[name="body"]');
+
+    templateSelector.addEventListener('change', function() {
+        const val = this.value;
+        if (templates[val]) {
+            subjectInput.value = templates[val].subject;
+            bodyTextarea.value = templates[val].body;
+        } else if (val === 'custom') {
+            subjectInput.value = '';
+            bodyTextarea.value = '';
+        }
+    });
+
+    // Segment visibility toggling
+    const segmentSelector = document.querySelector('select[name="recipient_segment"]');
+    const indivWrapper = document.getElementById('individual-wrapper');
+    const domainWrapper = document.getElementById('domain-wrapper');
+
+    function updateVisibility() {
+        if (!segmentSelector) return;
+        const seg = segmentSelector.value;
+        if (seg === 'individual') {
+            indivWrapper.classList.remove('opacity-40');
+        } else {
+            indivWrapper.classList.add('opacity-40');
+        }
+
+        if (seg === 'domain') {
+            domainWrapper.classList.remove('opacity-40');
+        } else {
+            domainWrapper.classList.add('opacity-40');
+        }
+    }
+
+    if (segmentSelector) {
+        segmentSelector.addEventListener('change', updateVisibility);
+        updateVisibility();
+    }
+});
+</script>
+{% endblock %}
