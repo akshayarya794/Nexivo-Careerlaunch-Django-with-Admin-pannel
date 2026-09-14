@@ -6,12 +6,15 @@ from django.utils import timezone
 from django.db.models import Count, Q
 from internships.models import InternshipProgram, Task, ProjectSubmission
 from live_classes.models import LiveClass
+from certificates.models import Certificate
+from certificates.services import generate_certificate_pdf
 from domains.models import Domain
 from .forms import (
     InternshipProgramAdminForm,
     TaskAdminForm,
     SubmissionReviewForm,
     LiveClassAdminForm,
+    CertificateIssueForm,
 )
 
 
@@ -39,6 +42,7 @@ def admin_dashboard_home(request):
     approved_submissions = ProjectSubmission.objects.filter(status='approved').count()
     total_live_classes = LiveClass.objects.count()
     upcoming_live_classes = LiveClass.objects.filter(is_completed=False, scheduled_datetime__gt=timezone.now()).count()
+    total_certificates = Certificate.objects.count()
 
     recent_submissions = ProjectSubmission.objects.select_related(
         'student', 'task__internship_program__domain'
@@ -56,6 +60,7 @@ def admin_dashboard_home(request):
         'approved_submissions': approved_submissions,
         'total_live_classes': total_live_classes,
         'upcoming_live_classes': upcoming_live_classes,
+        'total_certificates': total_certificates,
         'recent_submissions': recent_submissions,
         'recent_programs': recent_programs,
     }
@@ -506,4 +511,132 @@ def live_class_toggle_complete(request, class_id):
         )
 
     return redirect('dashboard_admin:live_class_list')
+
+
+# ---------------------------------------------------------------------------
+# Certificates Administration (PRD Section 10.7)
+# ---------------------------------------------------------------------------
+
+@staff_required
+def certificate_list(request):
+    """
+    List, filter, and inspect all issued certificates with quick action
+    to download, verify, or revoke.
+    """
+    search_query = request.GET.get('search', '').strip()
+    type_filter = request.GET.get('type', '').strip()
+    status_filter = request.GET.get('status', '').strip()
+
+    qs = Certificate.objects.select_related('student', 'related_course', 'related_internship').order_by('-issue_date', '-created_at')
+
+    if search_query:
+        qs = qs.filter(
+            Q(credential_id__icontains=search_query) |
+            Q(student__username__icontains=search_query) |
+            Q(student__email__icontains=search_query) |
+            Q(student__first_name__icontains=search_query) |
+            Q(student__last_name__icontains=search_query) |
+            Q(track_title__icontains=search_query)
+        )
+
+    if type_filter:
+        qs = qs.filter(certificate_type=type_filter)
+
+    if status_filter == 'verified':
+        qs = qs.filter(is_verified=True)
+    elif status_filter == 'revoked':
+        qs = qs.filter(is_verified=False)
+
+    total_count = Certificate.objects.count()
+    verified_count = Certificate.objects.filter(is_verified=True).count()
+    revoked_count = Certificate.objects.filter(is_verified=False).count()
+
+    return render(request, 'dashboard_admin/certificate_list.html', {
+        'certificates': qs,
+        'search_query': search_query,
+        'type_filter': type_filter,
+        'status_filter': status_filter,
+        'total_count': total_count,
+        'verified_count': verified_count,
+        'revoked_count': revoked_count,
+    })
+
+
+@staff_required
+def certificate_issue(request):
+    """
+    Manual certificate generation form (PRD Section 10.7 & Open Question #4).
+    Admin selects a student, assigns certificate type, duration, and generates
+    a verified PDF certificate.
+    """
+    if request.method == 'POST':
+        form = CertificateIssueForm(request.POST)
+        if form.is_valid():
+            certificate = form.save(commit=False)
+            certificate.issued_by = request.user
+            certificate.save()
+
+            # Generate PDF and store in pdf_file
+            try:
+                generate_certificate_pdf(certificate, request=request)
+                messages.success(
+                    request,
+                    f"Certificate {certificate.credential_id} successfully issued and generated for {certificate.get_recipient_name()}!"
+                )
+            except Exception as e:
+                messages.warning(
+                    request,
+                    f"Certificate {certificate.credential_id} created, but PDF rendering encountered a warning: {e}"
+                )
+
+            return redirect('dashboard_admin:certificate_list')
+    else:
+        form = CertificateIssueForm()
+
+    return render(request, 'dashboard_admin/certificate_issue_form.html', {
+        'form': form,
+    })
+
+
+@staff_required
+def certificate_toggle_verify(request, cert_id):
+    """
+    Toggle a certificate's verification status (Verified vs Revoked).
+    """
+    certificate = get_object_or_404(Certificate, id=cert_id)
+
+    if request.method == 'POST':
+        certificate.is_verified = not certificate.is_verified
+        certificate.save(update_fields=['is_verified', 'updated_at'])
+        status_text = "Verified" if certificate.is_verified else "Revoked / Invalidated"
+        messages.success(
+            request,
+            f"Certificate {certificate.credential_id} has been marked as {status_text}."
+        )
+
+    return redirect('dashboard_admin:certificate_list')
+
+
+@staff_required
+def certificate_regenerate(request, cert_id):
+    """
+    Regenerate the PDF certificate file (useful if details or templates were updated).
+    """
+    certificate = get_object_or_404(Certificate, id=cert_id)
+
+    if request.method == 'POST':
+        try:
+            generate_certificate_pdf(certificate, request=request)
+            messages.success(
+                request,
+                f"PDF for certificate {certificate.credential_id} successfully regenerated!"
+            )
+        except Exception as e:
+            messages.error(
+                request,
+                f"Failed to regenerate PDF for {certificate.credential_id}: {e}"
+            )
+
+    return redirect('dashboard_admin:certificate_list')
+
 

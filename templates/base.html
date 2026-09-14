@@ -48,19 +48,20 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <!-- Brand Logo -->
             <a href="{% url 'core:home' %}" class="flex items-center space-x-3 group shrink-0">
-                <img src="{% static 'images/branding/nexivo_logo.jpg' %}" alt="Naxivo Technology Logo" class="h-9 w-auto rounded-lg object-contain shadow-sm group-hover:scale-105 transition-transform duration-200">
+                <img src="{% static 'images/branding/nexivo_logo.jpg' %}" alt="NaxivoTechnology Logo" class="h-9 w-auto rounded-lg object-contain shadow-sm group-hover:scale-105 transition-transform duration-200">
                 <span class="font-black text-lg sm:text-xl tracking-tight text-slate-900">Naxivo <span class="text-indigo-600">Technology</span></span>
             </a>
 
             <!-- Desktop Nav Links -->
             <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold text-slate-600">
-                <a href="{% url 'domains:domain_list' %}" class="hover:text-indigo-600 transition-colors">Domains</a>
+                <a href="{% url 'domains:domain_list' %}" class="hover:text-indigo-600 transition-colors">Internship Domains</a>
                 <a href="{% url 'materials:material_list' %}" class="hover:text-indigo-600 transition-colors">Study Materials</a>
-                <a href="{% url 'payments:plans' %}" class="hover:text-indigo-600 transition-colors">Plans & Pricing</a>
+                <a href="{% url 'payments:plans' %}" class="hover:text-indigo-600 transition-colors">Plans & Price</a>
                 {% if user.is_authenticated %}
                 <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 transition-colors">Dashboard</a>
-                <a href="{% url 'internships:internship_home' %}" class="hover:text-indigo-600 transition-colors">Internship</a>
+                <a href="{% url 'internships:internship_home' %}" class="hover:text-indigo-600 transition-colors">My Internship</a>
                 <a href="{% url 'live_classes:live_class_list' %}" class="hover:text-indigo-600 transition-colors">Live Classes</a>
+                <a href="{% url 'certificates:student_list' %}" class="hover:text-indigo-600 transition-colors">Certificates</a>
                 <a href="{% url 'domains:progress' %}" class="hover:text-indigo-600 transition-colors">My Progress</a>
                 <a href="{% url 'payments:payment_history' %}" class="hover:text-indigo-600 transition-colors">My Billings</a>
                 {% if user.is_staff or user.is_superuser %}
@@ -103,6 +104,7 @@
                 <a href="{% url 'dashboard' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Dashboard</a>
                 <a href="{% url 'internships:internship_home' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Internship</a>
                 <a href="{% url 'live_classes:live_class_list' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Live Classes</a>
+                <a href="{% url 'certificates:student_list' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Certificates</a>
                 <a href="{% url 'domains:progress' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">My Progress</a>
                 <a href="{% url 'payments:payment_history' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">My Billings</a>
                 {% if user.is_staff or user.is_superuser %}

@@ -358,17 +358,17 @@
                 <p class="text-xs text-slate-500 mt-1">Weekend masterclasses, live Q&A with tech leads, and session recordings.</p>
             </a>
 
-            <!-- 6. Certificates (Milestone 7) -->
-            <div class="p-6 rounded-2xl bg-white border border-slate-200 opacity-80 hover:opacity-100 transition-all relative">
-                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+            <!-- 6. Certificates -->
+            <a href="{% url 'certificates:student_list' %}" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-amber-300 hover:shadow-md transition-all group">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
                 </div>
                 <div class="flex items-center justify-between">
-                    <h3 class="text-base font-bold text-slate-900">Verifiable Certificate</h3>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Milestone 7</span>
+                    <h3 class="text-base font-bold text-slate-900 group-hover:text-amber-600 transition-colors">Verifiable Certificates</h3>
+                    <span class="text-xs text-slate-400 group-hover:translate-x-0.5 transition-transform">→</span>
                 </div>
-                <p class="text-xs text-slate-500 mt-1">QR-verifiable certificate with unique ID to share on LinkedIn.</p>
-            </div>
+                <p class="text-xs text-slate-500 mt-1">ISO-formatted certificates with QR code verification to share on LinkedIn.</p>
+            </a>
         </div>
     </div>
 

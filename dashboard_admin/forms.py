@@ -149,3 +149,56 @@ class SubmissionReviewForm(forms.ModelForm):
                 'placeholder': 'Actionable feedback for the student: what was done well, code quality remarks, and suggestions for improvement...'
             }),
         }
+
+
+class CertificateIssueForm(forms.ModelForm):
+    class Meta:
+        from certificates.models import Certificate
+        model = Certificate
+        fields = (
+            'student',
+            'certificate_type',
+            'related_internship',
+            'related_course',
+            'track_title',
+            'duration_text',
+            'issue_date',
+            'is_verified',
+        )
+        widgets = {
+            'student': forms.Select(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-semibold'
+            }),
+            'certificate_type': forms.Select(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800'
+            }),
+            'related_internship': forms.Select(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800'
+            }),
+            'related_course': forms.Select(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800'
+            }),
+            'track_title': forms.TextInput(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'placeholder': 'e.g. Web Development or Data Analytics'
+            }),
+            'duration_text': forms.TextInput(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'placeholder': 'e.g. 1ST JUNE 2025 – 1ST JULY 2025'
+            }),
+            'issue_date': forms.DateInput(attrs={
+                'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800',
+                'type': 'date'
+            }),
+            'is_verified': forms.CheckboxInput(attrs={
+                'class': 'w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300'
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['related_internship'].required = False
+        self.fields['related_course'].required = False
+        self.fields['track_title'].required = False
+        self.fields['student'].label_from_instance = lambda obj: f"{obj.get_full_name() or obj.username} ({obj.email})"
+

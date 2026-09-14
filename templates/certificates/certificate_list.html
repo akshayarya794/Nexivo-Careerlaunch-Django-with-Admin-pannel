@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Verifiable Certificates — Naxivo Technology{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+    <!-- Header & Breadcrumbs -->
+    <div class="mb-8">
+        <nav class="flex items-center space-x-2 text-xs font-semibold text-slate-400 mb-3">
+            <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 transition-colors">Dashboard</a>
+            <span>/</span>
+            <span class="text-slate-700">Certificates</span>
+        </nav>
+
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <div class="flex items-center space-x-3">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        My Verifiable Credentials
+                    </h1>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                        🛡️ QR Verifiable
+                    </span>
+                </div>
+                <p class="text-slate-500 text-sm mt-1">
+                    Download authentic, cryptographically-verifiable industry internship and course completion certificates
+                </p>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'dashboard' %}" class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-xs">
+                    ← Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificates Grid -->
+    {% if certificates %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            {% for cert in certificates %}
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group">
+                <!-- Mini Certificate Visual Header -->
+                <div class="p-6 bg-gradient-to-br from-[#07241e] via-[#0b332b] to-[#041914] text-white relative overflow-hidden">
+                    <div class="absolute -right-8 -top-8 w-28 h-28 bg-[#c69c58]/20 rounded-full blur-2xl pointer-events-none"></div>
+
+                    <!-- Inner gold border simulation -->
+                    <div class="border border-[#c69c58]/50 rounded-xl p-4 bg-white/5 backdrop-blur-xs">
+                        <div class="flex items-center justify-between text-[10px] text-[#deb887] font-bold tracking-widest uppercase mb-2">
+                            <span>NEXIVO TECHNOLOGY</span>
+                            <span class="border border-white/20 px-1.5 py-0.5 rounded text-[8px] text-white/80">SKILLS</span>
+                        </div>
+
+                        <h3 class="text-sm font-black tracking-wide text-white mb-1">
+                            {{ cert.get_certificate_type_display|upper }}
+                        </h3>
+
+                        <div class="text-xs text-[#c69c58] font-bold">
+                            {{ cert.track_title }}
+                        </div>
+
+                        <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300 font-medium">
+                            <span>Awarded to: <strong class="text-white">{{ cert.get_recipient_name }}</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Certificate Metadata Body -->
+                <div class="p-6 space-y-3 text-xs">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-slate-400 font-medium">Credential ID</span>
+                        <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded text-[11px]">
+                            {{ cert.credential_id }}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-slate-400 font-medium">Issue Date</span>
+                        <span class="font-semibold text-slate-700">
+                            {{ cert.issue_date|date:"F d, Y" }}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-slate-400 font-medium">Duration</span>
+                        <span class="font-semibold text-slate-700">
+                            {{ cert.duration_text }}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-400 font-medium">Verification Status</span>
+                        {% if cert.is_verified %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                                Officially Verified
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
+                                Revoked
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Actions Footer -->
+                <div class="p-6 pt-0 space-y-2">
+                    <a href="{% url 'certificates:download' cert.certificate_id %}"
+                       class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Download PDF Certificate
+                    </a>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="{% url 'certificates:public_verify' cert.certificate_id %}" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                            Verify Online ↗
+                        </a>
+                        <a href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name={{ cert.get_certificate_type_display }}+-+{{ cert.track_title }}&organizationName=Nexivo+Technology&issueYear={{ cert.issue_date|date:'Y' }}&issueMonth={{ cert.issue_date|date:'n' }}&certUrl=https://naxivotechnology.com{% url 'certificates:public_verify' cert.certificate_id %}&certId={{ cert.credential_id }}"
+                           target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 transition-colors">
+                            Share to LinkedIn
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="p-12 text-center rounded-3xl bg-white border border-slate-200 shadow-xs max-w-2xl mx-auto my-6">
+            <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-4 text-3xl">
+                🏆
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-2">No Certificates Issued Yet</h3>
+            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-md mx-auto mb-8">
+                Certificates are awarded upon successful completion of your training. Complete 100% of your course curriculum or submit all weekly internship deliverables to earn your verified credential.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left max-w-md mx-auto mb-8">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                    <span class="text-xs font-bold text-slate-800 block mb-1">📚 Course Completion</span>
+                    <p class="text-[11px] text-slate-500">Watch all recorded lessons and mark syllabus topics complete.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                    <span class="text-xs font-bold text-slate-800 block mb-1">💼 Internship Certificate</span>
+                    <p class="text-[11px] text-slate-500">Submit weekly project tasks and receive mentor approval.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <a href="{% url 'domains:domain_list' %}" class="inline-flex items-center px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all">
+                    Continue Coursework
+                </a>
+                <a href="{% url 'internships:internship_home' %}" class="inline-flex items-center px-5 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-xs transition-all">
+                    View Internship Tasks
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

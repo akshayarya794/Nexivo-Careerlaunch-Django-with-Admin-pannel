@@ -21,5 +21,9 @@ urlpatterns = [
     path('live-classes/<int:class_id>/edit/', views.live_class_edit, name='live_class_edit'),
     path('live-classes/<int:class_id>/delete/', views.live_class_delete, name='live_class_delete'),
     path('live-classes/<int:class_id>/toggle-complete/', views.live_class_toggle_complete, name='live_class_toggle_complete'),
+    path('certificates/', views.certificate_list, name='certificate_list'),
+    path('certificates/issue/', views.certificate_issue, name='certificate_issue'),
+    path('certificates/<int:cert_id>/toggle-verify/', views.certificate_toggle_verify, name='certificate_toggle_verify'),
+    path('certificates/<int:cert_id>/regenerate/', views.certificate_regenerate, name='certificate_regenerate'),
 ]
 

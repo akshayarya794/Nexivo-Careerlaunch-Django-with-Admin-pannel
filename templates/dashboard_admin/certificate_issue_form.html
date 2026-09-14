@@ -1,0 +1,118 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}Issue Certificate — Naxivo Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">
+                Generate &amp; Issue Student Certificate
+            </h1>
+            <p class="text-xs text-slate-500 mt-1">
+                Manual approval workflow (PRD Section 10.7 &amp; Open Question #4). Generates verified PDF and cryptographic UUID.
+            </p>
+        </div>
+        <a href="{% url 'dashboard_admin:certificate_list' %}" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-xs">
+            ← Back to Certificates
+        </a>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <p class="font-medium">• {{ field|title }}: {{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Student Selection -->
+            <div>
+                <label for="{{ form.student.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Select Student Recipient *
+                </label>
+                {{ form.student }}
+                <p class="text-[11px] text-slate-400 mt-1">
+                    Select enrolled student for whom the certificate will be generated and signed.
+                </p>
+            </div>
+
+            <!-- Certificate Type -->
+            <div>
+                <label for="{{ form.certificate_type.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Certificate Type *
+                </label>
+                {{ form.certificate_type }}
+            </div>
+
+            <!-- Related Internship or Course (2 cols) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.related_internship.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Related Internship (Optional)
+                    </label>
+                    {{ form.related_internship }}
+                </div>
+                <div>
+                    <label for="{{ form.related_course.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Related Course (Optional)
+                    </label>
+                    {{ form.related_course }}
+                </div>
+            </div>
+
+            <!-- Track Title & Duration (2 cols) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.track_title.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Career Track Title
+                    </label>
+                    {{ form.track_title }}
+                    <p class="text-[11px] text-slate-400 mt-1">E.g. Web Development, Data Analytics</p>
+                </div>
+                <div>
+                    <label for="{{ form.duration_text.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Duration Text *
+                    </label>
+                    {{ form.duration_text }}
+                    <p class="text-[11px] text-slate-400 mt-1">E.g. 1ST JUNE 2025 – 1ST JULY 2025</p>
+                </div>
+            </div>
+
+            <!-- Issue Date -->
+            <div>
+                <label for="{{ form.issue_date.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Issue Date *
+                </label>
+                {{ form.issue_date }}
+            </div>
+
+            <!-- Verified Checkbox -->
+            <div class="flex items-center space-x-3 pt-2">
+                {{ form.is_verified }}
+                <label for="{{ form.is_verified.id_for_label }}" class="text-xs font-bold text-slate-700">
+                    Mark as Verified (Enables public verification on registry)
+                </label>
+            </div>
+
+            <!-- Submit -->
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end space-x-3">
+                <a href="{% url 'dashboard_admin:certificate_list' %}" class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all">
+                    Generate &amp; Issue Certificate →
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

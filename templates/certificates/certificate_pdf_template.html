@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificate — {{ credential_id }}</title>
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #07241e;
+            width: 297mm;
+            height: 210mm;
+            padding: 8mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-print-color-adjust: exact;
+        }
+        .cert-container {
+            width: 100%;
+            height: 100%;
+            background-color: #faf9f6;
+            border-radius: 4px;
+            position: relative;
+            padding: 12mm 16mm;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .outer-border {
+            position: absolute;
+            top: 5mm;
+            left: 5mm;
+            right: 5mm;
+            bottom: 5mm;
+            border: 2px solid #c69c58;
+            pointer-events: none;
+        }
+        .inner-border {
+            position: absolute;
+            top: 7mm;
+            left: 7mm;
+            right: 7mm;
+            bottom: 7mm;
+            border: 1px solid #c69c58;
+            pointer-events: none;
+        }
+        .skills-badge {
+            position: absolute;
+            top: 14mm;
+            right: 18mm;
+            border: 1px solid #cbd5e1;
+            padding: 4px 8px;
+            text-align: center;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 7px;
+            font-weight: 700;
+            color: #475569;
+            line-height: 1.2;
+            letter-spacing: 0.5px;
+        }
+        .header-section {
+            margin-top: 2mm;
+        }
+        .logo-img {
+            height: 52px;
+            margin: 0 auto 4px auto;
+            display: block;
+        }
+        .brand-name {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 4px;
+        }
+        .brand-tagline {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 8px;
+            font-weight: 700;
+            color: #475569;
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
+        .cert-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: #07241e;
+            letter-spacing: 3px;
+            margin-top: 4mm;
+        }
+        .cert-award-sub {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 8px;
+            font-weight: 700;
+            color: #475569;
+            letter-spacing: 2.5px;
+            margin-top: 2mm;
+        }
+        .student-name {
+            font-size: 28px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 5px;
+            margin-top: 4mm;
+        }
+        .body-desc {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 11px;
+            color: #334155;
+            line-height: 1.5;
+            margin-top: 3mm;
+        }
+        .nexivo-highlight {
+            font-weight: 800;
+            color: #0284c7;
+        }
+        .track-sub {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 9px;
+            font-weight: 800;
+            color: #64748b;
+            letter-spacing: 2px;
+            margin-top: 3mm;
+        }
+        .track-title {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 1mm;
+        }
+        .duration-text {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            color: #475569;
+            margin-top: 1.5mm;
+            letter-spacing: 1px;
+        }
+        .footer-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 4mm;
+            padding: 0 4mm;
+        }
+        .footer-left {
+            text-align: left;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 8px;
+            color: #475569;
+            line-height: 1.6;
+        }
+        .footer-right {
+            text-align: center;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            width: 180px;
+        }
+        .signature-img {
+            height: 38px;
+            margin-bottom: 2px;
+        }
+        .sig-line {
+            border-bottom: 1px solid #0f172a;
+            width: 160px;
+            margin: 0 auto 4px auto;
+        }
+        .sig-name {
+            font-size: 9px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 2px;
+        }
+        .sig-role {
+            font-size: 7px;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="cert-container">
+        <div class="outer-border"></div>
+        <div class="inner-border"></div>
+
+        <div class="skills-badge">
+            SKILLS<br>FOR A<br>BETTER<br>TOMORROW
+        </div>
+
+        <div class="header-section">
+            <img src="/static/images/branding/nexivo_logo.jpg" alt="Logo" class="logo-img">
+            <div class="brand-name">NEXIVO TECHNOLOGY</div>
+            <div class="brand-tagline">LEARN &nbsp;|&nbsp; BUILD &nbsp;|&nbsp; GROW</div>
+        </div>
+
+        <div class="cert-title">
+            {% if certificate.certificate_type == 'course_completion' %}
+                CERTIFICATE OF COMPLETION
+            {% else %}
+                CERTIFICATE OF COMPLETION
+            {% endif %}
+        </div>
+        <div class="cert-award-sub">THIS CERTIFICATE IS PROUDLY AWARDED TO</div>
+
+        <div class="student-name">{{ recipient_name }}</div>
+
+        <div class="body-desc">
+            has successfully completed the {% if certificate.certificate_type == 'course_completion' %}Professional Course{% else %}Internship Program{% endif %} at <span class="nexivo-highlight">Nexivo Technology</span><br>
+            in recognition of their dedication, hard work and commitment to learning.
+        </div>
+
+        <div>
+            <div class="track-sub">{% if certificate.certificate_type == 'course_completion' %}COURSE IN{% else %}INTERNSHIP IN{% endif %}</div>
+            <div class="track-title">{{ domain_name }}</div>
+            <div class="duration-text">DURATION: {{ duration_text }}</div>
+        </div>
+
+        <div class="footer-section">
+            <div class="footer-left">
+                Certificate issued on : {{ issue_date_str }}<br>
+                Verify this certificate at: naxivotechnology.com/verify?id={{ credential_id }}
+            </div>
+            <div class="footer-right">
+                <img src="/static/images/branding/founder_signature.png" alt="Signature" class="signature-img">
+                <div class="sig-line"></div>
+                <div class="sig-name">MUKESH KUMAR</div>
+                <div class="sig-role">FOUNDER &amp; CEO<br>NEXIVO TECHNOLOGY</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

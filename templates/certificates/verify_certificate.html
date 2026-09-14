@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Credential Authenticity — Nexivo Technology{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+
+    <!-- Case 1: Officially Verified Certificate -->
+    {% if is_valid and certificate %}
+        <div class="space-y-8">
+            <!-- Verification Hero Badge -->
+            <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-950 via-slate-900 to-emerald-900 text-white border border-emerald-500/30 shadow-xl relative overflow-hidden text-center">
+                <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-400/30 flex items-center justify-center mx-auto mb-4 text-3xl">
+                    ✓
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">
+                    Official Cryptographic Verification
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                    Verified Nexivo Technology Credential
+                </h1>
+                <p class="text-xs sm:text-sm text-emerald-200/80 max-w-md mx-auto mt-2">
+                    This official certificate has been validated against our central registry and is authentic.
+                </p>
+            </div>
+
+            <!-- Credential Details Showcase Card -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden">
+                <!-- Certificate Decorative Banner -->
+                <div class="p-6 sm:p-8 bg-[#07241e] text-white border-b border-[#c69c58]/30 relative">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="{% static 'images/branding/nexivo_logo.jpg' %}" alt="Nexivo Logo" class="h-10 w-auto rounded-lg object-contain bg-white p-1">
+                            <div>
+                                <span class="text-xs font-bold tracking-widest uppercase text-[#deb887]">NEXIVO TECHNOLOGY</span>
+                                <h2 class="text-lg sm:text-xl font-black text-white">
+                                    {{ certificate.get_certificate_type_display }}
+                                </h2>
+                            </div>
+                        </div>
+
+                        <div class="sm:text-right">
+                            <span class="text-[10px] text-slate-300 block uppercase tracking-wider font-semibold">Official Credential ID</span>
+                            <span class="font-mono font-bold text-[#deb887] text-sm sm:text-base">
+                                {{ certificate.credential_id }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Credential Attributes Table -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Recipient Name</span>
+                            <span class="text-lg font-black text-slate-900 block">
+                                {{ certificate.get_recipient_name }}
+                            </span>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Career Track / Domain</span>
+                            <span class="text-lg font-black text-indigo-900 block">
+                                {{ certificate.track_title }}
+                            </span>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Program Duration</span>
+                            <span class="text-sm font-bold text-slate-700 block">
+                                {{ certificate.duration_text }}
+                            </span>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Issue Date</span>
+                            <span class="text-sm font-bold text-slate-700 block">
+                                {{ certificate.issue_date|date:"F d, Y" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Cryptographic Hash / UUID -->
+                    <div class="p-4 rounded-2xl bg-slate-900 text-slate-300 space-y-1 text-xs">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Cryptographic Security UUID</span>
+                        <div class="font-mono text-emerald-400 text-xs sm:text-sm break-all font-semibold">
+                            {{ certificate.certificate_id }}
+                        </div>
+                    </div>
+
+                    <!-- Signatory & Verification Authority -->
+                    <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                        <div>
+                            <span class="text-slate-400 block font-medium">Authorized Signatory:</span>
+                            <strong class="text-slate-900">Mukesh Kumar</strong>, Founder &amp; CEO, Nexivo Technology
+                        </div>
+
+                        {% if user.is_authenticated and user == certificate.student or user.is_staff %}
+                        <a href="{% url 'certificates:download' certificate.certificate_id %}"
+                           class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all self-start sm:self-auto">
+                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            Download PDF Copy
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Case 2: Invalid, Tampered, or Unverified ID -->
+    {% else %}
+        <div class="p-8 sm:p-12 rounded-3xl bg-white border border-rose-200 shadow-md text-center max-w-2xl mx-auto space-y-6">
+            <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto text-3xl font-bold">
+                ✕
+            </div>
+
+            <div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 mb-3">
+                    Verification Failed
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                    Certificate Not Found or Invalid
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-2 leading-relaxed">
+                    {% if lookup_id %}
+                        The credential identifier <code class="font-mono bg-slate-100 px-2 py-0.5 rounded text-rose-600 font-bold">{{ lookup_id }}</code> could not be validated in our official database.
+                    {% else %}
+                        Please provide a valid certificate identifier to verify credential authenticity.
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs text-left space-y-2">
+                <strong>Why might this happen?</strong>
+                <ul class="list-disc list-inside space-y-1 text-slate-600">
+                    <li>The certificate ID or UUID may contain a typo.</li>
+                    <li>The credential may have been revoked or invalidated by administrative review.</li>
+                    <li>The certificate was not issued through the official Nexivo Technology registry.</li>
+                </ul>
+            </div>
+
+            <!-- Search Form for Another ID -->
+            <form method="GET" action="{% url 'certificates:public_verify_query' %}" class="flex flex-col sm:flex-row items-center gap-2 max-w-md mx-auto">
+                <input type="text" name="id" placeholder="Enter Credential ID or UUID..."
+                       value="{{ lookup_id }}"
+                       class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all whitespace-nowrap">
+                    Verify ID
+                </button>
+            </form>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
