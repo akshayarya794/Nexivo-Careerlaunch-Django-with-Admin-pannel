@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Verify your email — Naxivo Technology</title>
+</head>
+<body style="margin: 0; padding: 40px 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b;">
+    <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+        <!-- Header -->
+        <tr>
+            <td style="padding: 32px 32px 24px 32px; text-align: center; background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);">
+                <h1 style="color: #ffffff; font-size: 24px; font-weight: 700; margin: 0; letter-spacing: -0.5px;">Naxivo Technology</h1>
+                <p style="color: #e0e7ff; font-size: 14px; margin: 6px 0 0 0;">EdTech & Internship Career Platform</p>
+            </td>
+        </tr>
+        <!-- Body -->
+        <tr>
+            <td style="padding: 36px 32px;">
+                <h2 style="font-size: 20px; font-weight: 700; margin: 0 0 16px 0; color: #0f172a;">Welcome aboard, {{ user.first_name|default:user.username }}!</h2>
+                <p style="font-size: 15px; line-height: 24px; color: #475569; margin: 0 0 24px 0;">
+                    Thank you for signing up on Naxivo Technology. Please verify your email address to confirm your account and unlock your internship programs, live sessions, and study materials.
+                </p>
+                <div style="text-align: center; margin: 32px 0;">
+                    <a href="{{ verification_url }}" style="display: inline-block; background-color: #4f46e5; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 14px 32px; border-radius: 12px; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);">
+                        Verify My Email Address
+                    </a>
+                </div>
+                <p style="font-size: 13px; line-height: 20px; color: #64748b; margin: 24px 0 8px 0;">
+                    If the button above does not work, copy and paste this link into your browser:
+                </p>
+                <p style="font-size: 12px; word-break: break-all; color: #4f46e5; background-color: #f1f5f9; padding: 12px; border-radius: 8px; margin: 0;">
+                    <a href="{{ verification_url }}" style="color: #4f46e5; text-decoration: underline;">{{ verification_url }}</a>
+                </p>
+                <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 32px 0 20px 0;">
+                <p style="font-size: 12px; color: #94a3b8; margin: 0;">
+                    If you did not register for Naxivo Technology, please disregard this email.
+                </p>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

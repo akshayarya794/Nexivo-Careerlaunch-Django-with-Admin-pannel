@@ -1,0 +1,9 @@
+Hello {{ user.first_name|default:user.username }},
+
+Welcome to Naxivo Technology!
+
+Please confirm your email address by opening the following link in your browser:
+{{ verification_url }}
+
+Thank you,
+The Naxivo Technology Team
