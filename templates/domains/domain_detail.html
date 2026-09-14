@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ domain.name }} Courses — Naxivo Technology{% endblock %}
+
+{% block content %}
+<!-- Domain Header -->
+<div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <nav class="flex items-center space-x-2 text-xs text-indigo-300 mb-6">
+            <a href="{% url 'core:home' %}" class="hover:text-white transition-colors">Home</a>
+            <span>/</span>
+            <a href="{% url 'domains:domain_list' %}" class="hover:text-white transition-colors">Domains</a>
+            <span>/</span>
+            <span class="text-white font-medium">{{ domain.name }}</span>
+        </nav>
+
+        <div class="max-w-3xl">
+            <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 mb-4">
+                Career Track
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight mb-4">{{ domain.name }}</h1>
+            <p class="text-slate-300 text-base leading-relaxed">
+                {{ domain.description|default:"Master practical skills, complete real-world project assignments, and prepare for high-impact entry-level roles in this domain." }}
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Courses in Domain -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Curriculum & Courses</h2>
+            <p class="text-slate-500 text-sm mt-1">Courses included in the {{ domain.name }} program</p>
+        </div>
+        <a href="{% url 'materials:material_list' %}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center">
+            <span>Domain Study Materials</span>
+            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+    </div>
+
+    <div class="space-y-6">
+        {% for course in courses %}
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div class="max-w-3xl">
+                <div class="flex items-center space-x-3 mb-2">
+                    <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold">Course {{ forloop.counter }}</span>
+                    <span class="text-xs text-slate-400">•</span>
+                    <span class="text-xs font-medium text-slate-500">{{ course.module_count }} Module{{ course.module_count|pluralize }}</span>
+                    <span class="text-xs text-slate-400">•</span>
+                    <span class="text-xs font-medium text-slate-500">{{ course.lesson_count }} Lesson{{ course.lesson_count|pluralize }}</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">{{ course.title }}</h3>
+                <p class="text-slate-500 text-sm mt-2 leading-relaxed">
+                    {{ course.description|default:"In-depth module covering core concepts, real-world case studies, and hands-on coding exercises." }}
+                </p>
+            </div>
+
+            <div class="shrink-0">
+                <a href="{% url 'domains:course_detail' course.id %}" class="inline-flex items-center px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition-all hover:shadow-indigo-200">
+                    <span>View Syllabus</span>
+                    <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="p-12 text-center bg-white rounded-3xl border border-slate-200">
+            <p class="text-slate-500">No courses listed for this domain yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

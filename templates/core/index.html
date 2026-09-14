@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Naxivo Technology — Practical EdTech & Internship Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white pt-16 pb-24 lg:pt-24 lg:pb-32">
+    <!-- Ambient Lighting Effects -->
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[40rem] h-[25rem] bg-indigo-500/25 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/2 right-[-10%] w-96 h-96 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        <!-- Trust Pill -->
+        <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-400/30 text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-8">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Bridging College Degrees to Job-Ready Experience</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight max-w-5xl mx-auto leading-[1.15] mb-6">
+            Turn your degree into a <span class="bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">job-ready career</span> with real experience.
+        </h1>
+
+        <p class="max-w-2xl mx-auto text-base sm:text-xl text-slate-300 font-normal leading-relaxed mb-10">
+            Overcome the <em>"need experience for entry-level roles"</em> trap. Get structured training, simulated internships with mentor feedback, verifiable certificates, and placement prep.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
+            <a href="{% url 'domains:domain_list' %}" class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-lg shadow-indigo-600/30 transition-all hover:scale-105">
+                <span>Explore Domains</span>
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            <a href="#pricing" class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-base border border-white/20 backdrop-blur-sm transition-all">
+                View Pricing Plans
+            </a>
+        </div>
+
+        <!-- Trust Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16 pt-12 border-t border-slate-800/80 max-w-4xl mx-auto">
+            <div>
+                <p class="text-3xl sm:text-4xl font-black text-white">5</p>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Core Tech Domains</p>
+            </div>
+            <div>
+                <p class="text-3xl sm:text-4xl font-black text-indigo-400">100%</p>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Simulated Tasks</p>
+            </div>
+            <div>
+                <p class="text-3xl sm:text-4xl font-black text-emerald-400">QR-Code</p>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Verifiable Certificates</p>
+            </div>
+            <div>
+                <p class="text-3xl sm:text-4xl font-black text-purple-400">1-on-1</p>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Mentor Reviews</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Domains Showcase Section -->
+<section id="domains" class="py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <span class="text-indigo-600 font-bold text-xs uppercase tracking-widest">Industry-Ready Curricula</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-2 tracking-tight">
+                Explore in-demand career domains
+            </h2>
+            <p class="text-slate-600 text-base mt-3">
+                Curated specifically for college students seeking internships and high-growth entry-level jobs in India's top tech sectors.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for domain in domains %}
+            <div class="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-indigo-200 transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                    <!-- Header with Icon / Badge -->
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 font-black text-xl group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300">
+                            {% if domain.slug == 'data-analytics' %}📊
+                            {% elif domain.slug == 'ai-ml' or domain.slug == 'aiml' %}🤖
+                            {% elif domain.slug == 'cloud-computing' %}☁️
+                            {% elif domain.slug == 'web-development' %}💻
+                            {% elif domain.slug == 'cyber-security' %}🛡️
+                            {% else %}🚀{% endif %}
+                        </div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                            {{ domain.course_count }} Course{{ domain.course_count|pluralize }}
+                        </span>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                        {{ domain.name }}
+                    </h3>
+
+                    <p class="text-slate-500 text-sm mt-3 leading-relaxed line-clamp-3">
+                        {{ domain.description|default:"Master industry workflows, build hands-on portfolio projects, and earn verified credentials." }}
+                    </p>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-emerald-600 flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>
+                        Internship Available
+                    </span>
+                    <a href="{% url 'domains:domain_detail' domain.slug %}" class="inline-flex items-center text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors">
+                        <span>Browse Courses</span>
+                        <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full text-center py-12 bg-white rounded-3xl border border-slate-200">
+                <p class="text-slate-500 font-medium">Domains catalog will appear here once loaded.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-12">
+            <a href="{% url 'domains:domain_list' %}" class="inline-flex items-center font-bold text-indigo-600 hover:text-indigo-800 text-sm">
+                <span>View Full Catalog & Syllabus</span>
+                <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- "How It Works" 4-Step Framework -->
+<section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <span class="text-indigo-600 font-bold text-xs uppercase tracking-widest">Our Proven Process</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-2 tracking-tight">
+                How CareerLaunch transforms your profile
+            </h2>
+            <p class="text-slate-600 text-base mt-3">
+                From college textbook theory to industry-ready candidate in 4 clear, guided steps.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 relative">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-black text-lg flex items-center justify-center mb-4 shadow-md shadow-indigo-200">
+                    1
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Self-Paced Learning</h3>
+                <p class="text-slate-500 text-sm leading-relaxed">
+                    Watch recorded video lectures curated by industry practitioners and download comprehensive study guides.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 relative">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-black text-lg flex items-center justify-center mb-4 shadow-md shadow-indigo-200">
+                    2
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Simulated Internship</h3>
+                <p class="text-slate-500 text-sm leading-relaxed">
+                    Execute weekly tasks mimicking real enterprise sprints — writing clean code, analyzing real datasets, or configuring cloud servers.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 relative">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-black text-lg flex items-center justify-center mb-4 shadow-md shadow-indigo-200">
+                    3
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Mentor Feedback</h3>
+                <p class="text-slate-500 text-sm leading-relaxed">
+                    Get detailed code reviews, join live weekend masterclasses, and resolve doubts with experienced professionals.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 relative">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-black text-lg flex items-center justify-center mb-4 shadow-md shadow-indigo-200">
+                    4
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Verifiable Credential</h3>
+                <p class="text-slate-500 text-sm leading-relaxed">
+                    Receive tamper-proof QR-verifiable certificates, an optimized ATS resume, and mock interview prep to clear real hiring rounds.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section id="pricing" class="py-20 bg-slate-50 border-t border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <span class="text-indigo-600 font-bold text-xs uppercase tracking-widest">Affordable Investment</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-2 tracking-tight">
+                Simple, transparent student pricing
+            </h2>
+            <p class="text-slate-600 text-base mt-3">
+                No hidden costs. Pay once in INR, build proof-of-work, and unlock your career potential.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch max-w-6xl mx-auto">
+            {% for plan in pricing_plans %}
+            <div class="bg-white rounded-3xl p-8 border {% if plan.popular %}border-indigo-600 ring-2 ring-indigo-600/20 shadow-2xl relative{% else %}border-slate-200 shadow-sm{% endif %} flex flex-col justify-between">
+                <div>
+                    {% if plan.popular %}
+                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm">
+                        Most Popular
+                    </div>
+                    {% endif %}
+
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xl font-bold text-slate-900">{{ plan.name }}</h3>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">{{ plan.duration }}</span>
+                    </div>
+
+                    <p class="text-slate-500 text-xs mb-6 min-h-[32px]">{{ plan.tagline }}</p>
+
+                    <!-- Price -->
+                    <div class="flex items-baseline space-x-2 mb-8 pb-6 border-b border-slate-100">
+                        <span class="text-4xl font-black text-slate-900">₹{{ plan.price }}</span>
+                        <span class="text-sm font-semibold text-slate-400 line-through">₹{{ plan.original_price }}</span>
+                        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">SAVE 50%+</span>
+                    </div>
+
+                    <!-- Features List -->
+                    <ul class="space-y-3.5 mb-8">
+                        {% for feature in plan.features %}
+                        <li class="flex items-start text-xs sm:text-sm text-slate-700">
+                            <svg class="w-4 h-4 text-emerald-600 mr-2.5 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span>{{ feature }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div>
+                    <a href="{% url 'signup' %}" class="block text-center py-3.5 px-4 rounded-xl font-bold text-sm transition-all {{ plan.button_class }}">
+                        {{ plan.button_text }}
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Final CTA Banner -->
+<section class="bg-gradient-to-r from-indigo-700 to-indigo-900 py-16 text-white text-center">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">Start your journey with Naxivo Technology today</h2>
+        <p class="text-indigo-200 text-base max-w-2xl mx-auto mb-8">
+            Create your free account to browse courses, access sample study notes, and explore upcoming internship cohorts.
+        </p>
+        <a href="{% url 'signup' %}" class="inline-flex items-center px-8 py-4 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-base shadow-xl transition-all hover:scale-105">
+            Create Free Student Account
+        </a>
+    </div>
+</section>
+{% endblock %}
