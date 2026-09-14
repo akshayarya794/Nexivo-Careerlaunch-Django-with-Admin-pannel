@@ -1,0 +1,131 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}Admin Console Overview — Naxivo Technology{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Administration & Review Console
+            </h1>
+            <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                Manage internship curricula, weekly deliverables, and student project evaluation
+            </p>
+        </div>
+        <div class="flex items-center space-x-3">
+            <a href="{% url 'dashboard_admin:submission_queue' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 shadow-xs transition-all">
+                Pending Reviews ({{ pending_submissions }})
+            </a>
+            <a href="{% url 'dashboard_admin:internship_create' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all">
+                + Create Program
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Programs -->
+        <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Internship Programs</span>
+            <div class="mt-4 flex items-baseline space-x-2">
+                <span class="text-3xl font-black text-slate-900">{{ total_programs }}</span>
+                <span class="text-xs text-emerald-600 font-semibold">({{ active_programs }} active)</span>
+            </div>
+            <a href="{% url 'dashboard_admin:internship_list' %}" class="text-xs font-semibold text-indigo-600 hover:underline mt-3 inline-block">
+                View all programs →
+            </a>
+        </div>
+
+        <!-- Tasks -->
+        <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Weekly Tasks</span>
+            <div class="mt-4 flex items-baseline space-x-2">
+                <span class="text-3xl font-black text-slate-900">{{ total_tasks }}</span>
+                <span class="text-xs text-slate-400 font-medium">deliverables</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-3">Across all domains</p>
+        </div>
+
+        <!-- Pending Reviews -->
+        <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Review</span>
+            <div class="mt-4 flex items-baseline space-x-2">
+                <span class="text-3xl font-black text-amber-600">{{ pending_submissions }}</span>
+                <span class="text-xs text-amber-700 font-medium">awaiting grade</span>
+            </div>
+            <a href="{% url 'dashboard_admin:submission_queue' %}?status=pending" class="text-xs font-semibold text-amber-700 hover:underline mt-3 inline-block">
+                Go to queue →
+            </a>
+        </div>
+
+        <!-- Approved Submissions -->
+        <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Approved Deliverables</span>
+            <div class="mt-4 flex items-baseline space-x-2">
+                <span class="text-3xl font-black text-emerald-600">{{ approved_submissions }}</span>
+                <span class="text-xs text-slate-400 font-medium">completed</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-3">Portfolio verified</p>
+        </div>
+    </div>
+
+    <!-- Recent Submissions Queue -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Recent Student Project Submissions</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Submissions awaiting mentor code evaluation or revisions</p>
+            </div>
+            <a href="{% url 'dashboard_admin:submission_queue' %}" class="text-xs font-bold text-indigo-600 hover:underline">
+                View Full Queue →
+            </a>
+        </div>
+
+        {% if recent_submissions %}
+            <div class="divide-y divide-slate-100">
+                {% for sub in recent_submissions %}
+                    <div class="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-slate-50/70 transition-colors">
+                        <div class="space-y-1">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                    {{ sub.task.internship_program.domain.name }}
+                                </span>
+                                <span class="text-xs font-bold text-slate-900">
+                                    {{ sub.student.get_full_name|default:sub.student.username }}
+                                </span>
+                                <span class="text-xs text-slate-400">({{ sub.student.email }})</span>
+                            </div>
+                            <h3 class="text-sm font-semibold text-slate-800">
+                                Week {{ sub.task.week_number }}: {{ sub.task.title }}
+                            </h3>
+                            <span class="text-[11px] text-slate-400">Submitted on {{ sub.submitted_at|date:"M d, Y, h:i A" }}</span>
+                        </div>
+
+                        <div class="flex items-center space-x-3 shrink-0">
+                            {% if sub.status == 'approved' %}
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Approved</span>
+                            {% elif sub.status == 'needs_revision' %}
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Needs Revision</span>
+                            {% else %}
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Pending Review</span>
+                            {% endif %}
+
+                            <a href="{% url 'dashboard_admin:submission_review' sub.id %}" class="inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-all shadow-xs">
+                                Review & Grade
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="p-12 text-center text-slate-400 text-xs">
+                No project submissions recorded yet.
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

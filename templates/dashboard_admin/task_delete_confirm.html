@@ -1,0 +1,39 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}Delete Task: {{ task.title }} — Naxivo Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto space-y-6">
+
+    <div class="p-8 rounded-3xl bg-white border border-rose-200 shadow-sm space-y-6">
+        <div class="flex items-start space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 text-xl font-bold">
+                ⚠️
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">
+                    Delete Task: "{{ task.title }}"
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">
+                    Week {{ task.week_number }} of {{ program.title }}
+                </p>
+            </div>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+            Are you sure you want to delete this weekly deliverable? This action cannot be undone.
+        </p>
+
+        <form method="POST" class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            {% csrf_token %}
+            <a href="{% url 'dashboard_admin:task_list' program.id %}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                Cancel
+            </a>
+            <button type="submit" class="inline-flex items-center px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition-all">
+                Delete Task
+            </button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}Manage Weekly Tasks: {{ program.title }} — Naxivo Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header & Breadcrumbs -->
+    <div class="pb-6 border-b border-slate-200">
+        <a href="{% url 'dashboard_admin:internship_list' %}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+            ← Back to Programs
+        </a>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-2">
+            <div>
+                <div class="flex items-center space-x-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        {{ program.domain.name }} Track
+                    </span>
+                    <span class="text-xs text-slate-400">Duration: {{ program.duration_weeks }} Weeks</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                    Weekly Tasks: {{ program.title }}
+                </h1>
+            </div>
+            <a href="{% url 'dashboard_admin:task_create' program.id %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all self-start sm:self-auto">
+                + Add Weekly Task
+            </a>
+        </div>
+    </div>
+
+    <!-- Tasks List Table -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        {% if tasks %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                        <tr>
+                            <th class="py-4 px-6">Week #</th>
+                            <th class="py-4 px-6">Task Title & Description</th>
+                            <th class="py-4 px-6">Due Date</th>
+                            <th class="py-4 px-6">Submissions</th>
+                            <th class="py-4 px-6 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        {% for task in tasks %}
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-4 px-6 whitespace-nowrap">
+                                    <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-black text-xs border border-indigo-100">
+                                        W{{ task.week_number }}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-6">
+                                    <div class="space-y-0.5">
+                                        <h3 class="text-sm font-bold text-slate-900">
+                                            {{ task.title }}
+                                        </h3>
+                                        <p class="text-[11px] text-slate-400 line-clamp-1 max-w-lg">
+                                            {{ task.description }}
+                                        </p>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6 whitespace-nowrap">
+                                    {% if task.due_date %}
+                                        <span class="text-slate-700 font-semibold">{{ task.due_date|date:"M d, Y" }}</span>
+                                    {% else %}
+                                        <span class="text-slate-400 font-normal">Self-paced</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-4 px-6 whitespace-nowrap">
+                                    <span class="font-bold text-slate-800">
+                                        {{ task.submission_count }} Submission{{ task.submission_count|pluralize }}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-6 text-right whitespace-nowrap">
+                                    <div class="flex items-center justify-end space-x-2">
+                                        <a href="{% url 'dashboard_admin:task_edit' task.id %}" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
+                                            Edit Task
+                                        </a>
+                                        <a href="{% url 'dashboard_admin:task_delete' task.id %}" class="px-3 py-1.5 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+                                            Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-16 text-center text-slate-400 text-sm space-y-3">
+                <p>No tasks configured for this internship program yet.</p>
+                <a href="{% url 'dashboard_admin:task_create' program.id %}" class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors">
+                    + Add Week 1 Deliverable
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

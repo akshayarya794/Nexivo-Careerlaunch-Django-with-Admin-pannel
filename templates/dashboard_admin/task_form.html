@@ -1,0 +1,99 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}{% if is_edit %}Edit Task: {{ task.title }}{% else %}Add Weekly Task{% endif %} — Naxivo Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div>
+            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">
+                {{ program.title }}
+            </span>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight mt-1">
+                {% if is_edit %}Edit Weekly Task{% else %}Add Weekly Deliverable Task{% endif %}
+            </h1>
+        </div>
+        <a href="{% url 'dashboard_admin:task_list' program.id %}" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-xs">
+            ← Back to Tasks
+        </a>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <p class="font-medium">• {{ field|title }}: {{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Week Number -->
+                <div>
+                    <label for="{{ form.week_number.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Week Number (e.g. 1, 2, 3)
+                    </label>
+                    {{ form.week_number }}
+                </div>
+
+                <!-- Order -->
+                <div>
+                    <label for="{{ form.order.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Display Order
+                    </label>
+                    {{ form.order }}
+                </div>
+            </div>
+
+            <!-- Task Title -->
+            <div>
+                <label for="{{ form.title.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Task Title
+                </label>
+                {{ form.title }}
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="{{ form.description.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Instructions & Problem Statement
+                </label>
+                {{ form.description }}
+            </div>
+
+            <!-- Resource Links -->
+            <div>
+                <label for="{{ form.resource_links.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Resource Links (One per line: Title | URL)
+                </label>
+                {{ form.resource_links }}
+                <p class="text-[11px] text-slate-400 mt-1">Example: Starter Code Repo | https://github.com/naxivo/dataset</p>
+            </div>
+
+            <!-- Due Date -->
+            <div>
+                <label for="{{ form.due_date.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Due Date (Optional)
+                </label>
+                {{ form.due_date }}
+            </div>
+
+            <div class="pt-4 flex items-center justify-between border-t border-slate-100">
+                <a href="{% url 'dashboard_admin:task_list' program.id %}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                    Cancel
+                </a>
+                <button type="submit" class="inline-flex items-center px-6 py-3 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all hover:shadow-indigo-200">
+                    {% if is_edit %}Save Task Changes{% else %}Create Task →{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

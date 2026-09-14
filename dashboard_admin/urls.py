@@ -1,0 +1,19 @@
+from django.urls import path
+from . import views
+
+app_name = 'dashboard_admin'
+
+urlpatterns = [
+    path('', views.admin_dashboard_home, name='admin_dashboard'),
+    path('internships/', views.internship_list, name='internship_list'),
+    path('internships/create/', views.internship_create, name='internship_create'),
+    path('internships/<int:program_id>/edit/', views.internship_edit, name='internship_edit'),
+    path('internships/<int:program_id>/delete/', views.internship_delete, name='internship_delete'),
+    path('internships/<int:program_id>/archive/', views.internship_archive_toggle, name='internship_archive_toggle'),
+    path('internships/<int:program_id>/tasks/', views.task_list, name='task_list'),
+    path('internships/<int:program_id>/tasks/create/', views.task_create, name='task_create'),
+    path('tasks/<int:task_id>/edit/', views.task_edit, name='task_edit'),
+    path('tasks/<int:task_id>/delete/', views.task_delete, name='task_delete'),
+    path('submissions/', views.submission_queue, name='submission_queue'),
+    path('submissions/<int:submission_id>/review/', views.submission_review, name='submission_review'),
+]

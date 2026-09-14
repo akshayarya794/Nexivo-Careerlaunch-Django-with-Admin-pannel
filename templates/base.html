@@ -59,8 +59,12 @@
                 <a href="{% url 'payments:plans' %}" class="hover:text-indigo-600 transition-colors">Plans & Pricing</a>
                 {% if user.is_authenticated %}
                 <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 transition-colors">Dashboard</a>
+                <a href="{% url 'internships:internship_home' %}" class="hover:text-indigo-600 transition-colors">Internship</a>
                 <a href="{% url 'domains:progress' %}" class="hover:text-indigo-600 transition-colors">My Progress</a>
                 <a href="{% url 'payments:payment_history' %}" class="hover:text-indigo-600 transition-colors">My Billings</a>
+                {% if user.is_staff or user.is_superuser %}
+                <a href="{% url 'dashboard_admin:admin_dashboard' %}" class="text-indigo-600 font-bold hover:text-indigo-800 transition-colors">Admin Console ↗</a>
+                {% endif %}
                 {% endif %}
             </nav>
 
@@ -96,8 +100,12 @@
             <a href="{% url 'payments:plans' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Plans & Pricing</a>
             {% if user.is_authenticated %}
                 <a href="{% url 'dashboard' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Dashboard</a>
+                <a href="{% url 'internships:internship_home' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Internship</a>
                 <a href="{% url 'domains:progress' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">My Progress</a>
                 <a href="{% url 'payments:payment_history' %}" class="block py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">My Billings</a>
+                {% if user.is_staff or user.is_superuser %}
+                <a href="{% url 'dashboard_admin:admin_dashboard' %}" class="block py-2 text-sm font-bold text-indigo-600 hover:text-indigo-800">Admin Console ↗</a>
+                {% endif %}
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
                     <span class="text-xs text-slate-500 truncate max-w-[200px]">{{ user.email }}</span>
                     <a href="{% url 'logout' %}" class="text-xs font-bold text-red-600">Sign Out</a>
@@ -184,7 +192,8 @@
                         <li><a href="{% url 'login' %}" class="hover:text-indigo-600 transition-colors">Student Sign In</a></li>
                         <li><a href="{% url 'signup' %}" class="hover:text-indigo-600 transition-colors">Create Free Account</a></li>
                         {% endif %}
-                        <li><a href="/admin/" class="hover:text-indigo-600 transition-colors">Admin Portal</a></li>
+                        <li><a href="{% url 'dashboard_admin:admin_dashboard' %}" class="hover:text-indigo-600 transition-colors">Admin Console</a></li>
+                        <li><a href="/admin/" class="hover:text-indigo-600 transition-colors">Django Admin</a></li>
                     </ul>
                 </div>
             </div>

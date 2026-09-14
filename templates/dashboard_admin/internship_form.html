@@ -1,0 +1,93 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}{% if is_edit %}Edit Program: {{ program.title }}{% else %}Create Internship Program{% endif %} — Naxivo Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">
+                {% if is_edit %}Edit Internship Program{% else %}Create New Internship Program{% endif %}
+            </h1>
+            <p class="text-xs text-slate-500 mt-1">
+                Configure curriculum details, domain mapping, and program duration
+            </p>
+        </div>
+        <a href="{% url 'dashboard_admin:internship_list' %}" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-xs">
+            ← Back to Programs
+        </a>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <p class="font-medium">• {{ field|title }}: {{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Domain Select -->
+            <div>
+                <label for="{{ form.domain.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Career Domain Track
+                </label>
+                {{ form.domain }}
+            </div>
+
+            <!-- Title -->
+            <div>
+                <label for="{{ form.title.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Program Title
+                </label>
+                {{ form.title }}
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="{{ form.description.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Description & Program Scope
+                </label>
+                {{ form.description }}
+            </div>
+
+            <!-- Duration -->
+            <div>
+                <label for="{{ form.duration_weeks.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Duration in Weeks (e.g. 4, 8, 12)
+                </label>
+                {{ form.duration_weeks }}
+            </div>
+
+            <!-- Active Status -->
+            <div class="flex items-center space-x-3 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                {{ form.is_active }}
+                <div>
+                    <label for="{{ form.is_active.id_for_label }}" class="text-xs font-bold text-slate-900 cursor-pointer">
+                        Active Program
+                    </label>
+                    <p class="text-[11px] text-slate-500">
+                        When unchecked, the program is archived and hidden from student catalog while preserving historical submissions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="pt-4 flex items-center justify-between border-t border-slate-100">
+                <a href="{% url 'dashboard_admin:internship_list' %}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                    Cancel
+                </a>
+                <button type="submit" class="inline-flex items-center px-6 py-3 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all hover:shadow-indigo-200">
+                    {% if is_edit %}Save Changes{% else %}Create Program & Proceed to Tasks →{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Week {{ task.week_number }}: {{ task.title }} — Naxivo Technology{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+    <!-- Header & Breadcrumbs -->
+    <div class="mb-8">
+        <nav class="flex items-center space-x-2 text-xs font-semibold text-slate-400 mb-3">
+            <a href="{% url 'dashboard' %}" class="hover:text-indigo-600 transition-colors">Dashboard</a>
+            <span>/</span>
+            <a href="{% url 'internships:internship_home' %}" class="hover:text-indigo-600 transition-colors">Internship</a>
+            <span>/</span>
+            <span class="text-slate-700">Week {{ task.week_number }}: {{ task.title }}</span>
+        </nav>
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <div class="flex items-center space-x-2 mb-1.5">
+                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        {{ domain.name }} Track
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">
+                        Week {{ task.week_number }}
+                    </span>
+                    {% if task.due_date %}
+                        <span class="text-xs text-slate-400">
+                            Due: {{ task.due_date|date:"M d, Y" }}
+                        </span>
+                    {% endif %}
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                    {{ task.title }}
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    Program: {{ program.title }}
+                </p>
+            </div>
+
+            <div>
+                <a href="{% url 'internships:internship_home' %}" class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-xs">
+                    ← Back to Deliverables
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Requirements & Resources Card -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs mb-8">
+        <h2 class="text-base font-bold text-slate-900 uppercase tracking-wider mb-3">
+            Task Specifications & Instructions
+        </h2>
+        <div class="prose prose-slate max-w-none text-sm text-slate-700 leading-relaxed whitespace-pre-line mb-6">
+            {{ task.description }}
+        </div>
+
+        {% if resource_links %}
+            <div class="pt-6 border-t border-slate-100">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+                    Helpful Resources & Starter Templates
+                </h3>
+                <ul class="space-y-2">
+                    {% for link in resource_links %}
+                        <li class="flex items-center space-x-2 text-xs">
+                            <span class="text-indigo-600">🔗</span>
+                            {% if link.url %}
+                                <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">
+                                    {{ link.title|default:link.url }} ↗
+                                </a>
+                            {% else %}
+                                <span class="font-medium text-slate-700">{{ link.title }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Latest Submission & Mentor Feedback Card -->
+    {% if latest_submission %}
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden mb-8">
+            <div class="p-6 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Submission Status</span>
+                    {% if latest_submission.status == 'approved' %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                            ✓ Approved
+                        </span>
+                    {% elif latest_submission.status == 'needs_revision' %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+                            ⚠️ Needs Revision
+                        </span>
+                    {% elif latest_submission.status == 'rejected' %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800">
+                            ✕ Rejected
+                        </span>
+                    {% else %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                            ⏳ Under Review
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="flex items-center space-x-3 text-xs text-slate-500">
+                    <span>Submitted on {{ latest_submission.submitted_at|date:"M d, Y, h:i A" }}</span>
+                    {% if latest_submission.score is not None %}
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                            Score: {{ latest_submission.score }}/100
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+                <!-- Submission Details -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    {% if latest_submission.link_url %}
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <span class="text-slate-400 font-semibold block mb-1">Submitted URL:</span>
+                            <a href="{{ latest_submission.link_url }}" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-600 hover:underline break-all">
+                                {{ latest_submission.link_url }} ↗
+                            </a>
+                        </div>
+                    {% endif %}
+
+                    {% if latest_submission.file %}
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <span class="text-slate-400 font-semibold block mb-1">Uploaded Deliverable:</span>
+                            <a href="{{ latest_submission.file.url }}" download class="font-bold text-indigo-600 hover:underline flex items-center">
+                                <svg class="w-4 h-4 mr-1 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                Download Submitted File
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if latest_submission.submission_content %}
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Student Notes</h4>
+                        <p class="text-xs text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-100 whitespace-pre-line">
+                            {{ latest_submission.submission_content }}
+                        </p>
+                    </div>
+                {% endif %}
+
+                <!-- Mentor Feedback Block (Inline) -->
+                {% if latest_submission.mentor_feedback %}
+                    <div class="p-6 rounded-2xl bg-gradient-to-r from-indigo-50/70 to-purple-50/70 border border-indigo-200/80">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="text-lg">💬</span>
+                            <h4 class="text-sm font-bold text-indigo-950">Mentor Review & Feedback</h4>
+                            {% if latest_submission.reviewed_by %}
+                                <span class="text-xs text-indigo-700 font-medium">by {{ latest_submission.reviewed_by.get_full_name|default:latest_submission.reviewed_by.username }}</span>
+                            {% endif %}
+                            {% if latest_submission.reviewed_at %}
+                                <span class="text-[11px] text-indigo-400">• {{ latest_submission.reviewed_at|date:"M d, Y" }}</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-xs sm:text-sm text-indigo-900 leading-relaxed whitespace-pre-line">
+                            {{ latest_submission.mentor_feedback }}
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Submission / Re-submission Form -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+        <div class="mb-6">
+            <h2 class="text-lg font-bold text-slate-900">
+                {% if latest_submission %}Submit an Updated Revision{% else %}Submit Your Deliverable{% endif %}
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">
+                Provide your GitHub repository link, deployment URL, or upload your deliverables for mentor evaluation.
+            </p>
+        </div>
+
+        <form method="POST" action="{% url 'internships:task_submit' task.id %}" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <p class="font-medium">• {{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Submission Type -->
+            <div>
+                <label for="{{ form.submission_type.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Submission Format
+                </label>
+                {{ form.submission_type }}
+            </div>
+
+            <!-- Project URL -->
+            <div>
+                <label for="{{ form.link_url.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Project URL (GitHub / Demo / Google Drive)
+                </label>
+                {{ form.link_url }}
+                <p class="text-[11px] text-slate-400 mt-1">Ensure public or shared permissions for your reviewer.</p>
+            </div>
+
+            <!-- File Upload -->
+            <div>
+                <label for="{{ form.file.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Deliverable File (Optional if URL provided)
+                </label>
+                {{ form.file }}
+                <p class="text-[11px] text-slate-400 mt-1">ZIP archive, PDF report, or documentation file.</p>
+            </div>
+
+            <!-- Notes -->
+            <div>
+                <label for="{{ form.submission_content.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Implementation Notes & Remarks
+                </label>
+                {{ form.submission_content }}
+            </div>
+
+            <div class="pt-4 flex items-center justify-between border-t border-slate-100">
+                <span class="text-xs text-slate-400">
+                    Your code will be evaluated by an industry tech mentor.
+                </span>
+                <button type="submit" class="inline-flex items-center px-6 py-3 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all hover:shadow-indigo-200">
+                    {% if latest_submission %}Submit Revision →{% else %}Submit Project for Review →{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

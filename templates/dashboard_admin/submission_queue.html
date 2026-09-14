@@ -1,0 +1,153 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}Project Submissions Review Queue — Naxivo Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Project Submissions Queue
+            </h1>
+            <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                Evaluate student weekly deliverables, provide mentor feedback, and award scores
+            </p>
+        </div>
+    </div>
+
+    <!-- Filter Tabs & Toolbar -->
+    <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Status Tabs -->
+        <div class="flex items-center space-x-1.5 overflow-x-auto">
+            <a href="?status=pending{% if program_filter %}&program={{ program_filter }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-bold {% if status_filter == 'pending' %}bg-amber-600 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %} transition-colors flex items-center space-x-1">
+                <span>Pending Review</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] {% if status_filter == 'pending' %}bg-white/20 text-white{% else %}bg-amber-100 text-amber-800{% endif %}">{{ counts.pending }}</span>
+            </a>
+            <a href="?status=approved{% if program_filter %}&program={{ program_filter }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-bold {% if status_filter == 'approved' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %} transition-colors flex items-center space-x-1">
+                <span>Approved</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700">{{ counts.approved }}</span>
+            </a>
+            <a href="?status=needs_revision{% if program_filter %}&program={{ program_filter }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-bold {% if status_filter == 'needs_revision' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %} transition-colors flex items-center space-x-1">
+                <span>Needs Revision</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700">{{ counts.needs_revision }}</span>
+            </a>
+            <a href="?status=all{% if program_filter %}&program={{ program_filter }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-bold {% if status_filter == 'all' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %} transition-colors">
+                All ({{ counts.all }})
+            </a>
+        </div>
+
+        <!-- Program Filter & Search -->
+        <form method="GET" class="flex flex-wrap items-center gap-2.5">
+            <input type="hidden" name="status" value="{{ status_filter }}">
+            <select name="program" onchange="this.form.submit()" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs bg-white text-slate-700 font-semibold focus:ring-2 focus:ring-indigo-500">
+                <option value="">All Programs</option>
+                {% for p in programs %}
+                    <option value="{{ p.id }}" {% if program_filter == p.id|stringformat:"s" %}selected{% endif %}>{{ p.title }}</option>
+                {% endfor %}
+            </select>
+
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Search student or task..." class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 w-48 sm:w-60">
+
+            <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                Search
+            </button>
+            {% if program_filter or search_query or status_filter != 'pending' %}
+                <a href="{% url 'dashboard_admin:submission_queue' %}" class="text-xs text-rose-600 hover:underline">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Submissions Table -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        {% if submissions %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                        <tr>
+                            <th class="py-4 px-6">Student</th>
+                            <th class="py-4 px-6">Program & Task</th>
+                            <th class="py-4 px-6">Submitted Deliverable</th>
+                            <th class="py-4 px-6">Date</th>
+                            <th class="py-4 px-6">Status / Score</th>
+                            <th class="py-4 px-6 text-right">Review</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        {% for sub in submissions %}
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-4 px-6 whitespace-nowrap">
+                                    <div class="space-y-0.5">
+                                        <span class="text-sm font-bold text-slate-900 block">
+                                            {{ sub.student.get_full_name|default:sub.student.username }}
+                                        </span>
+                                        <span class="text-slate-400 text-[11px] block">{{ sub.student.email }}</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6">
+                                    <div class="space-y-0.5">
+                                        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                            {{ sub.task.internship_program.domain.name }}
+                                        </span>
+                                        <h4 class="text-xs font-bold text-slate-800">
+                                            W{{ sub.task.week_number }}: {{ sub.task.title }}
+                                        </h4>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6">
+                                    <div class="space-y-1">
+                                        {% if sub.link_url %}
+                                            <a href="{{ sub.link_url }}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-semibold flex items-center truncate max-w-xs">
+                                                🔗 Link ↗
+                                            </a>
+                                        {% endif %}
+                                        {% if sub.file %}
+                                            <span class="text-slate-500 text-[11px] flex items-center">
+                                                📁 File attached
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6 whitespace-nowrap text-slate-500">
+                                    {{ sub.submitted_at|date:"M d, Y" }}
+                                    <span class="block text-[10px] text-slate-400">{{ sub.submitted_at|date:"h:i A" }}</span>
+                                </td>
+                                <td class="py-4 px-6 whitespace-nowrap">
+                                    {% if sub.status == 'approved' %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                            ✓ Approved {% if sub.score %}({{ sub.score }}){% endif %}
+                                        </span>
+                                    {% elif sub.status == 'needs_revision' %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
+                                            ⚠️ Needs Revision
+                                        </span>
+                                    {% elif sub.status == 'rejected' %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800">
+                                            ✕ Rejected
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                                            ⏳ Pending
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-4 px-6 text-right whitespace-nowrap">
+                                    <a href="{% url 'dashboard_admin:submission_review' sub.id %}" class="inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-all shadow-xs">
+                                        Grade →
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-16 text-center text-slate-400 text-sm">
+                No submissions found matching current queue filters.
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

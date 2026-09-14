@@ -1,3 +1,368 @@
-from django.shortcuts import render
+from functools import wraps
+from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
+from django.contrib import messages
+from django.utils import timezone
+from django.db.models import Count, Q
+from internships.models import InternshipProgram, Task, ProjectSubmission
+from domains.models import Domain
+from .forms import InternshipProgramAdminForm, TaskAdminForm, SubmissionReviewForm
 
-# Create your views here.
+
+def staff_required(view_func):
+    """Decorator ensuring user is authenticated and is staff or superuser."""
+    @wraps(view_func)
+    def _wrapped_view(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            login_url = reverse('login')
+            return redirect(f"{login_url}?next={request.path}")
+        if not (request.user.is_staff or request.user.is_superuser):
+            messages.error(request, "Access restricted. Staff administrator privileges required.")
+            return redirect('dashboard')
+        return view_func(request, *args, **kwargs)
+    return _wrapped_view
+
+
+@staff_required
+def admin_dashboard_home(request):
+    """Admin portal home overview."""
+    total_programs = InternshipProgram.objects.count()
+    active_programs = InternshipProgram.objects.filter(is_active=True).count()
+    total_tasks = Task.objects.count()
+    pending_submissions = ProjectSubmission.objects.filter(status__in=['pending', 'under_review']).count()
+    approved_submissions = ProjectSubmission.objects.filter(status='approved').count()
+
+    recent_submissions = ProjectSubmission.objects.select_related(
+        'student', 'task__internship_program__domain'
+    ).order_by('-submitted_at')[:8]
+
+    recent_programs = InternshipProgram.objects.select_related('domain').annotate(
+        task_count=Count('tasks')
+    ).order_by('-created_at')[:5]
+
+    context = {
+        'total_programs': total_programs,
+        'active_programs': active_programs,
+        'total_tasks': total_tasks,
+        'pending_submissions': pending_submissions,
+        'approved_submissions': approved_submissions,
+        'recent_submissions': recent_submissions,
+        'recent_programs': recent_programs,
+    }
+    return render(request, 'dashboard_admin/admin_home.html', context)
+
+
+@staff_required
+def internship_list(request):
+    """List and filter internship programs (PRD Section 10.2)."""
+    programs = InternshipProgram.objects.select_related('domain').annotate(
+        task_count=Count('tasks')
+    ).order_by('domain__name', 'title')
+
+    domains = Domain.objects.filter(is_active=True).order_by('name')
+
+    selected_domain = request.GET.get('domain', '').strip()
+    status_filter = request.GET.get('status', 'all').strip()
+    search_query = request.GET.get('search', '').strip()
+
+    if selected_domain:
+        programs = programs.filter(domain__slug=selected_domain)
+
+    if status_filter == 'active':
+        programs = programs.filter(is_active=True)
+    elif status_filter == 'archived':
+        programs = programs.filter(is_active=False)
+
+    if search_query:
+        programs = programs.filter(
+            Q(title__icontains=search_query) | Q(description__icontains=search_query)
+        )
+
+    # Attach stats for template
+    program_list_data = []
+    for prog in programs:
+        active_students = prog.get_active_enrolled_count()
+        submissions_count = prog.get_submissions_count()
+        program_list_data.append({
+            'program': prog,
+            'active_students': active_students,
+            'submissions_count': submissions_count,
+            'can_delete': active_students == 0 and submissions_count == 0,
+        })
+
+    context = {
+        'program_list_data': program_list_data,
+        'domains': domains,
+        'selected_domain': selected_domain,
+        'status_filter': status_filter,
+        'search_query': search_query,
+    }
+    return render(request, 'dashboard_admin/internship_list.html', context)
+
+
+@staff_required
+def internship_create(request):
+    """Create a new internship program."""
+    if request.method == 'POST':
+        form = InternshipProgramAdminForm(request.POST)
+        if form.is_valid():
+            program = form.save()
+            messages.success(request, f"Internship program '{program.title}' created! Now add weekly deliverables.")
+            return redirect('dashboard_admin:task_list', program_id=program.id)
+    else:
+        form = InternshipProgramAdminForm()
+
+    return render(request, 'dashboard_admin/internship_form.html', {
+        'form': form,
+        'is_edit': False,
+    })
+
+
+@staff_required
+def internship_edit(request, program_id):
+    """Edit an existing internship program."""
+    program = get_object_or_404(InternshipProgram, id=program_id)
+
+    if request.method == 'POST':
+        form = InternshipProgramAdminForm(request.POST, instance=program)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Program '{program.title}' updated successfully!")
+            return redirect('dashboard_admin:internship_list')
+    else:
+        form = InternshipProgramAdminForm(instance=program)
+
+    return render(request, 'dashboard_admin/internship_form.html', {
+        'form': form,
+        'program': program,
+        'is_edit': True,
+    })
+
+
+@staff_required
+def internship_delete(request, program_id):
+    """
+    Delete safety rules implementation (PRD Section 10.2):
+    - If zero enrolled students and zero submissions: allow hard delete.
+    - If active students or submissions exist: block hard delete, offer archive instead.
+    """
+    program = get_object_or_404(InternshipProgram.objects.select_related('domain'), id=program_id)
+    active_students = program.get_active_enrolled_count()
+    submissions_count = program.get_submissions_count()
+    can_delete = program.can_hard_delete()
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'archive':
+            program.is_active = False
+            program.save()
+            messages.warning(
+                request,
+                f"Program '{program.title}' has been archived. It is hidden from student catalog while preserving all task history."
+            )
+            return redirect('dashboard_admin:internship_list')
+
+        if not can_delete:
+            messages.error(
+                request,
+                f"Hard delete blocked! '{program.title}' has {active_students} active student(s) and {submissions_count} submission(s). Please archive it instead."
+            )
+            return redirect('dashboard_admin:internship_delete', program_id=program.id)
+
+        title = program.title
+        program.tasks.all().delete()
+        program.delete()
+        messages.success(request, f"Internship program '{title}' permanently deleted.")
+        return redirect('dashboard_admin:internship_list')
+
+    return render(request, 'dashboard_admin/internship_delete_confirm.html', {
+        'program': program,
+        'active_students': active_students,
+        'submissions_count': submissions_count,
+        'can_delete': can_delete,
+    })
+
+
+@staff_required
+def internship_archive_toggle(request, program_id):
+    """Toggle program between active and archived states."""
+    program = get_object_or_404(InternshipProgram, id=program_id)
+    program.is_active = not program.is_active
+    program.save()
+    status_str = "activated" if program.is_active else "archived"
+    messages.info(request, f"Program '{program.title}' has been {status_str}.")
+    return redirect('dashboard_admin:internship_list')
+
+
+@staff_required
+def task_list(request, program_id):
+    """Weekly tasks manager for an internship program (PRD Section 10.2)."""
+    program = get_object_or_404(InternshipProgram.objects.select_related('domain'), id=program_id)
+    tasks = program.tasks.annotate(
+        submission_count=Count('submissions')
+    ).order_by('week_number', 'order', 'id')
+
+    return render(request, 'dashboard_admin/task_list.html', {
+        'program': program,
+        'tasks': tasks,
+    })
+
+
+@staff_required
+def task_create(request, program_id):
+    """Add a weekly task to an internship program."""
+    program = get_object_or_404(InternshipProgram, id=program_id)
+
+    if request.method == 'POST':
+        form = TaskAdminForm(request.POST)
+        if form.is_valid():
+            task = form.save(commit=False)
+            task.internship_program = program
+            task.save()
+            messages.success(request, f"Task '{task.title}' added to Week {task.week_number}!")
+            return redirect('dashboard_admin:task_list', program_id=program.id)
+    else:
+        # Default next week number
+        last_task = program.tasks.order_by('-week_number').first()
+        next_week = (last_task.week_number + 1) if last_task else 1
+        form = TaskAdminForm(initial={'week_number': next_week})
+
+    return render(request, 'dashboard_admin/task_form.html', {
+        'program': program,
+        'form': form,
+        'is_edit': False,
+    })
+
+
+@staff_required
+def task_edit(request, task_id):
+    """Edit a weekly task."""
+    task = get_object_or_404(Task.objects.select_related('internship_program'), id=task_id)
+
+    if request.method == 'POST':
+        form = TaskAdminForm(request.POST, instance=task)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Task '{task.title}' updated successfully!")
+            return redirect('dashboard_admin:task_list', program_id=task.internship_program_id)
+    else:
+        form = TaskAdminForm(instance=task)
+
+    return render(request, 'dashboard_admin/task_form.html', {
+        'program': task.internship_program,
+        'task': task,
+        'form': form,
+        'is_edit': True,
+    })
+
+
+@staff_required
+def task_delete(request, task_id):
+    """Delete a task if no student submissions exist."""
+    task = get_object_or_404(Task.objects.select_related('internship_program'), id=task_id)
+    program_id = task.internship_program_id
+
+    if task.submissions.exists():
+        messages.error(
+            request,
+            f"Cannot delete task '{task.title}' because {task.submissions.count()} student submission(s) exist."
+        )
+        return redirect('dashboard_admin:task_list', program_id=program_id)
+
+    if request.method == 'POST':
+        title = task.title
+        task.delete()
+        messages.success(request, f"Task '{title}' deleted successfully.")
+        return redirect('dashboard_admin:task_list', program_id=program_id)
+
+    return render(request, 'dashboard_admin/task_delete_confirm.html', {
+        'task': task,
+        'program': task.internship_program,
+    })
+
+
+@staff_required
+def submission_queue(request):
+    """Review queue for project submissions (PRD Section 10.6)."""
+    submissions = ProjectSubmission.objects.select_related(
+        'student', 'task__internship_program__domain', 'reviewed_by'
+    ).order_by('-submitted_at')
+
+    status_filter = request.GET.get('status', 'pending').strip()
+    program_filter = request.GET.get('program', '').strip()
+    search_query = request.GET.get('search', '').strip()
+
+    if status_filter != 'all':
+        if status_filter == 'pending':
+            submissions = submissions.filter(status__in=['pending', 'under_review'])
+        else:
+            submissions = submissions.filter(status=status_filter)
+
+    if program_filter:
+        submissions = submissions.filter(task__internship_program_id=program_filter)
+
+    if search_query:
+        submissions = submissions.filter(
+            Q(student__username__icontains=search_query) |
+            Q(student__email__icontains=search_query) |
+            Q(task__title__icontains=search_query)
+        )
+
+    programs = InternshipProgram.objects.filter(is_active=True).order_by('title')
+
+    # Status counts
+    counts = {
+        'pending': ProjectSubmission.objects.filter(status__in=['pending', 'under_review']).count(),
+        'approved': ProjectSubmission.objects.filter(status='approved').count(),
+        'needs_revision': ProjectSubmission.objects.filter(status='needs_revision').count(),
+        'all': ProjectSubmission.objects.count(),
+    }
+
+    context = {
+        'submissions': submissions,
+        'programs': programs,
+        'status_filter': status_filter,
+        'program_filter': program_filter,
+        'search_query': search_query,
+        'counts': counts,
+    }
+    return render(request, 'dashboard_admin/submission_queue.html', context)
+
+
+@staff_required
+def submission_review(request, submission_id):
+    """Review and grade an individual project submission."""
+    submission = get_object_or_404(
+        ProjectSubmission.objects.select_related(
+            'student', 'task__internship_program__domain', 'reviewed_by'
+        ),
+        id=submission_id
+    )
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        form = SubmissionReviewForm(request.POST, instance=submission)
+
+        if form.is_valid():
+            reviewed_sub = form.save(commit=False)
+            if action in ['approved', 'needs_revision', 'rejected', 'under_review']:
+                reviewed_sub.status = action
+            reviewed_sub.reviewed_by = request.user
+            reviewed_sub.reviewed_at = timezone.now()
+            reviewed_sub.save()
+
+            messages.success(
+                request,
+                f"Submission by {submission.student.get_full_name() or submission.student.username} marked as {reviewed_sub.get_status_display()}!"
+            )
+            return redirect('dashboard_admin:submission_queue')
+    else:
+        form = SubmissionReviewForm(instance=submission)
+
+    return render(request, 'dashboard_admin/submission_review.html', {
+        'submission': submission,
+        'task': submission.task,
+        'program': submission.task.internship_program,
+        'form': form,
+    })

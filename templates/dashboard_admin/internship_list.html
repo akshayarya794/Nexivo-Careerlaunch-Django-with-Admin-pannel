@@ -1,0 +1,143 @@
+{% extends 'dashboard_admin/base_admin.html' %}
+
+{% block title %}Manage Internship Programs — Naxivo Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Internship Programs
+            </h1>
+            <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                Configure curriculum tracks, weekly tasks, and monitor student participation
+            </p>
+        </div>
+        <a href="{% url 'dashboard_admin:internship_create' %}" class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all self-start sm:self-auto">
+            + Create New Program
+        </a>
+    </div>
+
+    <!-- Filters & Search Toolbar -->
+    <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Status Tabs -->
+        <div class="flex items-center space-x-1.5 overflow-x-auto">
+            <a href="?status=all{% if selected_domain %}&domain={{ selected_domain }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-bold {% if status_filter == 'all' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %} transition-colors">
+                All Programs
+            </a>
+            <a href="?status=active{% if selected_domain %}&domain={{ selected_domain }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-bold {% if status_filter == 'active' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %} transition-colors">
+                Active Only
+            </a>
+            <a href="?status=archived{% if selected_domain %}&domain={{ selected_domain }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-bold {% if status_filter == 'archived' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %} transition-colors">
+                Archived
+            </a>
+        </div>
+
+        <!-- Domain Filter & Search -->
+        <form method="GET" class="flex flex-wrap items-center gap-2.5">
+            <input type="hidden" name="status" value="{{ status_filter }}">
+            <select name="domain" onchange="this.form.submit()" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs bg-white text-slate-700 font-semibold focus:ring-2 focus:ring-indigo-500">
+                <option value="">All Domains</option>
+                {% for d in domains %}
+                    <option value="{{ d.slug }}" {% if selected_domain == d.slug %}selected{% endif %}>{{ d.name }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="relative">
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Search program title..." class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 w-48 sm:w-60">
+            </div>
+
+            <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                Filter
+            </button>
+            {% if selected_domain or search_query or status_filter != 'all' %}
+                <a href="{% url 'dashboard_admin:internship_list' %}" class="text-xs text-rose-600 hover:underline">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Programs Table -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        {% if program_list_data %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                        <tr>
+                            <th class="py-4 px-6">Program & Domain</th>
+                            <th class="py-4 px-6">Duration</th>
+                            <th class="py-4 px-6">Weekly Tasks</th>
+                            <th class="py-4 px-6">Active Students</th>
+                            <th class="py-4 px-6">Status</th>
+                            <th class="py-4 px-6 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        {% for item in program_list_data %}
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-4 px-6">
+                                    <div class="space-y-0.5">
+                                        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 mb-1">
+                                            {{ item.program.domain.name }}
+                                        </span>
+                                        <h3 class="text-sm font-bold text-slate-900">
+                                            {{ item.program.title }}
+                                        </h3>
+                                        <p class="text-[11px] text-slate-400 line-clamp-1 max-w-md">
+                                            {{ item.program.description }}
+                                        </p>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6 whitespace-nowrap">
+                                    <span class="font-bold text-slate-700">{{ item.program.duration_weeks }} Weeks</span>
+                                </td>
+                                <td class="py-4 px-6 whitespace-nowrap">
+                                    <a href="{% url 'dashboard_admin:task_list' item.program.id %}" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 transition-colors">
+                                        📝 {{ item.program.task_count }} Tasks →
+                                    </a>
+                                </td>
+                                <td class="py-4 px-6 whitespace-nowrap">
+                                    <span class="font-bold {% if item.active_students > 0 %}text-emerald-600{% else %}text-slate-400{% endif %}">
+                                        {{ item.active_students }} Intern{{ item.active_students|pluralize }}
+                                    </span>
+                                    <span class="block text-[10px] text-slate-400">({{ item.submissions_count }} submissions)</span>
+                                </td>
+                                <td class="py-4 px-6 whitespace-nowrap">
+                                    {% if item.program.is_active %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                            ✓ Active
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                                            Archived
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-4 px-6 text-right whitespace-nowrap">
+                                    <div class="flex items-center justify-end space-x-2">
+                                        <a href="{% url 'dashboard_admin:internship_edit' item.program.id %}" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
+                                            Edit
+                                        </a>
+                                        <a href="{% url 'dashboard_admin:internship_archive_toggle' item.program.id %}" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
+                                            {% if item.program.is_active %}Archive{% else %}Activate{% endif %}
+                                        </a>
+                                        <a href="{% url 'dashboard_admin:internship_delete' item.program.id %}" class="px-3 py-1.5 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+                                            Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-16 text-center text-slate-400 text-sm">
+                No internship programs found matching the selected filter criteria.
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
