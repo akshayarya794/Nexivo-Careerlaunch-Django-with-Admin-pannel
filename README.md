@@ -177,11 +177,16 @@ python -m uvicorn careerlaunch_project.asgi:application --host 127.0.0.1 --port 
 - **Homepage**: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
 - **Admin Dashboard**: [http://127.0.0.1:8000/dashboard-admin/](http://127.0.0.1:8000/dashboard-admin/)
 - **Django Admin**: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
+- 
+
 Student Demo Account
-Username or Email: e2e_student (or student@e2e.com)
+
+Username or Email:student@e2e.com
 Password: StudentPass123!
+
 2. Admin / Staff Demo Account (Superuser)
-e2e_admin (or admin@e2e.com)
+  
+admin@e2e.com
 Password: AdminPass123!
 ---
 
