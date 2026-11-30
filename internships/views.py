@@ -1,8 +1,10 @@
+import os
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
+from django.http import FileResponse, Http404, HttpResponseForbidden
 from .models import InternshipProgram, Task, ProjectSubmission
 from .forms import ProjectSubmissionForm
 from payments.models import Enrollment, Plan
@@ -220,3 +222,24 @@ def task_submit_view(request, task_id):
             })
 
     return redirect('internships:task_detail', task_id=task.id)
+
+
+@login_required
+def submission_download_view(request, submission_id):
+    """
+    Secure download view for student project submissions.
+    Enforces student ownership or staff/superuser authorization.
+    """
+    submission = get_object_or_404(ProjectSubmission, id=submission_id)
+
+    # Authorization: Student must own the submission, or user must be staff/superuser
+    if submission.student != request.user and not (request.user.is_staff or request.user.is_superuser):
+        return HttpResponseForbidden("You are not authorized to download this submission file.")
+
+    if not submission.file or not submission.file.storage.exists(submission.file.name):
+        raise Http404("Submission file not found.")
+
+    response = FileResponse(submission.file.open('rb'))
+    filename = os.path.basename(submission.file.name)
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response

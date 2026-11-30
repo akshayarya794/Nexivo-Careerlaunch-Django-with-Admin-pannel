@@ -45,7 +45,9 @@ class Order(models.Model):
     razorpay_payment_id = models.CharField(max_length=100, blank=True, null=True)
     razorpay_signature = models.CharField(max_length=255, blank=True, null=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2, help_text="Amount in INR")
+    currency = models.CharField(max_length=10, default='INR', help_text="ISO 4217 Currency Code")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='created')
+    notes = models.JSONField(default=dict, blank=True, help_text="Order metadata or customer notes")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -56,6 +58,63 @@ class Order(models.Model):
 
     def __str__(self):
         return f"Order #{self.razorpay_order_id} - {self.student.username} (₹{self.amount} - {self.get_status_display()})"
+
+
+class WebhookEvent(models.Model):
+    STATUS_CHOICES = (
+        ('received', 'Received'),
+        ('processed', 'Processed'),
+        ('ignored', 'Ignored'),
+        ('failed', 'Failed'),
+    )
+
+    event_id = models.CharField(max_length=100, unique=True, db_index=True, help_text="Razorpay unique event ID")
+    event_type = models.CharField(max_length=100, db_index=True, help_text="e.g. order.paid, payment.captured, refund.created")
+    payload = models.JSONField(default=dict, help_text="Raw JSON payload received from webhook")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='received')
+    error_message = models.TextField(blank=True, null=True)
+    received_at = models.DateTimeField(auto_now_add=True)
+    processed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-received_at']
+        verbose_name = 'Webhook Event'
+        verbose_name_plural = 'Webhook Events'
+
+    def __str__(self):
+        return f"{self.event_type} ({self.event_id}) - {self.status}"
+
+
+class Refund(models.Model):
+    STATUS_CHOICES = (
+        ('pending', 'Pending'),
+        ('processed', 'Processed'),
+        ('failed', 'Failed'),
+    )
+
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name='refunds')
+    amount = models.DecimalField(max_digits=10, decimal_places=2, help_text="Refund amount in INR")
+    currency = models.CharField(max_length=10, default='INR')
+    reason = models.TextField(blank=True, help_text="Reason for refund")
+    gateway_refund_id = models.CharField(max_length=100, blank=True, null=True, unique=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='processed')
+    processed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='processed_refunds',
+        help_text="Staff user who recorded or approved the refund"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Refund Record'
+        verbose_name_plural = 'Refund Records'
+
+    def __str__(self):
+        return f"Refund ₹{self.amount} for Order #{self.order.razorpay_order_id} ({self.status})"
 
 
 class Enrollment(models.Model):

@@ -1,7 +1,9 @@
-from django.shortcuts import render, redirect
+import os
+from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import FileResponse, Http404, HttpResponseForbidden
 from .models import StudyMaterial
 from domains.models import Course
 from domains.permissions import check_domain_enrollment, get_user_enrolled_domains
@@ -59,3 +61,33 @@ def material_list_view(request):
         'search_query': search_query,
     }
     return render(request, 'materials/material_list.html', context)
+
+
+@login_required
+def material_download_view(request, material_id):
+    """
+    Secure download view for study materials.
+    Enforces active domain enrollment and server-side authorization.
+    """
+    material = get_object_or_404(
+        StudyMaterial.objects.select_related('course__domain', 'module__course__domain'),
+        id=material_id
+    )
+
+    # Determine course and domain
+    course = material.course or (material.module.course if material.module else None)
+    domain = course.domain if course else None
+
+    # Check student enrollment (staff and superusers bypass)
+    if not (request.user.is_staff or request.user.is_superuser):
+        if not domain or not check_domain_enrollment(request.user, domain):
+            return HttpResponseForbidden("You do not have active enrollment access to this study material.")
+
+    # Check file existence in storage
+    if not material.file or not material.file.storage.exists(material.file.name):
+        raise Http404("Study material file not found.")
+
+    response = FileResponse(material.file.open('rb'), content_type='application/pdf')
+    filename = os.path.basename(material.file.name)
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response

@@ -1,8 +1,10 @@
+import os
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
 from django.core.exceptions import PermissionDenied
+from django.http import FileResponse, Http404, HttpResponseForbidden
 
 from .models import ResumeReview, MockInterviewSlot
 from .forms import StudentResumeUploadForm, StudentMockInterviewRequestForm
@@ -153,3 +155,26 @@ def mock_interview_request_view(request):
         form = StudentMockInterviewRequestForm()
 
     return render(request, 'career_services/mock_interview_request.html', {'form': form})
+
+
+@login_required
+def resume_download_view(request, review_id):
+    """
+    Secure download view for student resumes and reviewed annotated resumes.
+    Enforces student ownership or staff/superuser authorization.
+    """
+    review = get_object_or_404(ResumeReview, id=review_id)
+    doc_type = request.GET.get('type', 'original').strip()
+
+    # Authorization: Student must own the resume, or user must be staff/superuser
+    if review.student != request.user and not (request.user.is_staff or request.user.is_superuser):
+        return HttpResponseForbidden("You are not authorized to download this resume.")
+
+    file_obj = review.reviewed_resume_file if doc_type == 'reviewed' else review.resume_file
+    if not file_obj or not file_obj.storage.exists(file_obj.name):
+        raise Http404("Resume file not found.")
+
+    response = FileResponse(file_obj.open('rb'))
+    filename = os.path.basename(file_obj.name)
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response

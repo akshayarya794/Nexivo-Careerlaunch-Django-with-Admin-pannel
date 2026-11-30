@@ -87,3 +87,70 @@ def verify_razorpay_signature(razorpay_order_id, razorpay_payment_id, razorpay_s
         msg = f"{razorpay_order_id}|{razorpay_payment_id}".encode('utf-8')
         generated = hmac.new(key_secret.encode('utf-8'), msg, hashlib.sha256).hexdigest()
         return hmac.compare_digest(generated, razorpay_signature)
+
+
+def verify_razorpay_webhook_signature(body_bytes, signature, secret=None):
+    """
+    Cryptographically verifies Razorpay webhook signatures using official SDK procedure.
+    """
+    if not body_bytes or not signature:
+        return False
+
+    webhook_secret = secret or getattr(settings, 'RAZORPAY_WEBHOOK_SECRET', '')
+    if not webhook_secret:
+        return False
+
+    if isinstance(body_bytes, str):
+        body_bytes = body_bytes.encode('utf-8')
+
+    # Try official SDK verification
+    try:
+        client = get_razorpay_client()
+        client.utility.verify_webhook_signature(
+            body_bytes.decode('utf-8'),
+            signature,
+            webhook_secret
+        )
+        return True
+    except razorpay.errors.SignatureVerificationError:
+        return False
+    except Exception:
+        # Direct HMAC SHA256 computation fallback
+        try:
+            generated = hmac.new(
+                webhook_secret.encode('utf-8'),
+                body_bytes,
+                hashlib.sha256
+            ).hexdigest()
+            return hmac.compare_digest(generated, signature)
+        except Exception:
+            return False
+
+
+def fetch_razorpay_payment(payment_id):
+    """
+    Fetches verified payment entity from Razorpay REST API server-to-server.
+    Returns payment dict if verified, None if fetch fails or payment not found.
+    """
+    if not payment_id:
+        return None
+
+    key_id = getattr(settings, 'RAZORPAY_KEY_ID', '')
+    key_secret = getattr(settings, 'RAZORPAY_KEY_SECRET', '')
+
+    if not is_placeholder_key(key_id) and not is_placeholder_key(key_secret):
+        try:
+            client = get_razorpay_client()
+            return client.payment.fetch(payment_id)
+        except Exception:
+            return None
+
+    # Development simulation fallback
+    if payment_id.startswith('pay_mock_') or payment_id.startswith('test_'):
+        return {
+            'id': payment_id,
+            'status': 'captured',
+            'currency': 'INR',
+            'captured': True,
+        }
+    return None

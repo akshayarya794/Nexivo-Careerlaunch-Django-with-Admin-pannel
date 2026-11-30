@@ -31,7 +31,7 @@
             </div>
 
             <div>
-                <a href="{{ review.resume_file.url }}" target="_blank" class="inline-flex items-center px-4 py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all">
+                <a href="{% url 'career_services:resume_download' review.id %}?type=original" class="inline-flex items-center px-4 py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all">
                     📥 Download Original: {{ review.filename }}
                 </a>
             </div>
@@ -79,7 +79,7 @@
                 {% if review.reviewed_resume_file %}
                     <div class="mb-2 text-xs text-slate-600 flex items-center space-x-2">
                         <span>Current file:</span>
-                        <a href="{{ review.reviewed_resume_file.url }}" target="_blank" class="font-bold text-emerald-600 hover:underline">
+                        <a href="{% url 'career_services:resume_download' review.id %}?type=reviewed" class="font-bold text-emerald-600 hover:underline">
                             {{ review.reviewed_filename }}
                         </a>
                     </div>

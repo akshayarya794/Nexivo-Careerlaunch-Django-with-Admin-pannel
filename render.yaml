@@ -1,0 +1,58 @@
+services:
+  - type: web
+    name: careerlaunch-web
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "uvicorn careerlaunch_project.asgi:application --host 0.0.0.0 --port $PORT --workers 2"
+    plan: free
+    region: singapore
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: careerlaunch-db
+          property: connectionString
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_COOKIE_SECURE
+        value: "True"
+      - key: USE_S3
+        value: "False"
+      - key: EMAIL_BACKEND
+        value: "django.core.mail.backends.smtp.EmailBackend"
+      - key: EMAIL_HOST
+        value: "smtp-relay.brevo.com"
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: "Naxivo Technology <noreply@naxivotechnology.com>"
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: RAZORPAY_LIVE_MODE
+        value: "False"
+
+databases:
+  - name: careerlaunch-db
+    plan: free
+    region: singapore
+    databaseName: careerlaunch
+    user: careerlaunch

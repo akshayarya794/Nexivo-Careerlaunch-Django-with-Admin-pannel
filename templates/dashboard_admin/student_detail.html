@@ -321,10 +321,10 @@
                             </div>
                             <div class="text-[11px] text-slate-400 mt-1">Submitted: {{ r.submitted_at|date:"d M Y" }}</div>
                             <div class="mt-2 flex items-center space-x-2">
-                                <a href="{{ r.resume_file.url }}" target="_blank" class="text-indigo-600 font-semibold hover:underline">Download CV</a>
+                                <a href="{% url 'career_services:resume_download' r.id %}?type=original" class="text-indigo-600 font-semibold hover:underline">Download CV</a>
                                 {% if r.reviewed_resume_file %}
                                     <span>•</span>
-                                    <a href="{{ r.reviewed_resume_file.url }}" target="_blank" class="text-emerald-600 font-bold hover:underline">Reviewed CV</a>
+                                    <a href="{% url 'career_services:resume_download' r.id %}?type=reviewed" class="text-emerald-600 font-bold hover:underline">Reviewed CV</a>
                                 {% endif %}
                             </div>
                         </div>

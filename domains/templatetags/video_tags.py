@@ -30,4 +30,4 @@ def to_embed_url(url):
     if match_vimeo:
         return f"https://player.vimeo.com/video/{match_vimeo.group(1)}"
 
-    return url
+    return ''

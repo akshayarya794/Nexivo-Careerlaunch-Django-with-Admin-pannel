@@ -143,11 +143,11 @@
                                 </td>
                                 <td class="px-5 py-4">
                                     <div class="flex flex-col gap-1">
-                                        <a href="{{ r.resume_file.url }}" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-semibold truncate max-w-[160px] inline-block">
+                                        <a href="{% url 'career_services:resume_download' r.id %}?type=original" class="text-indigo-600 hover:text-indigo-800 font-semibold truncate max-w-[160px] inline-block">
                                             📥 {{ r.filename }}
                                         </a>
                                         {% if r.reviewed_resume_file %}
-                                            <a href="{{ r.reviewed_resume_file.url }}" target="_blank" class="text-emerald-600 hover:text-emerald-800 font-semibold truncate max-w-[160px] inline-block">
+                                            <a href="{% url 'career_services:resume_download' r.id %}?type=reviewed" class="text-emerald-600 hover:text-emerald-800 font-semibold truncate max-w-[160px] inline-block">
                                                 ✨ {{ r.reviewed_filename }}
                                             </a>
                                         {% endif %}

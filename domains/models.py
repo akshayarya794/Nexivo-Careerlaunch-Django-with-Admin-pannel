@@ -1,4 +1,5 @@
 from django.db import models
+from .validators import validate_video_embed_url
 from django.utils.text import slugify
 
 
@@ -68,6 +69,15 @@ class Lesson(models.Model):
         verbose_name = 'Lesson'
         verbose_name_plural = 'Lessons'
         ordering = ['order', 'title']
+
+    def clean(self):
+        super().clean()
+        if self.video_embed_url:
+            validate_video_embed_url(self.video_embed_url)
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.module.title} - {self.title}"

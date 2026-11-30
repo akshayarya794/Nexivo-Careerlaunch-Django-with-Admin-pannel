@@ -241,12 +241,12 @@
                                 <div class="mt-4 space-y-3">
                                     <!-- Files & Downloads -->
                                     <div class="flex flex-wrap items-center gap-3">
-                                        <a href="{{ review.resume_file.url }}" target="_blank" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                                        <a href="{% url 'career_services:resume_download' review.id %}?type=original" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
                                             📥 Download Original: {{ review.filename|truncatechars:24 }}
                                         </a>
 
                                         {% if review.reviewed_resume_file %}
-                                            <a href="{{ review.reviewed_resume_file.url }}" target="_blank" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors">
+                                            <a href="{% url 'career_services:resume_download' review.id %}?type=reviewed" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors">
                                                 ✨ Download Annotated Review: {{ review.reviewed_filename|truncatechars:24 }}
                                             </a>
                                         {% endif %}
