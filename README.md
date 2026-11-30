@@ -12,6 +12,9 @@
 
 **A production-hardened full-stack EdTech & Virtual Internship Platform featuring domain-based learning paths, project submissions, live classes, QR-verified certificates, zero-trust media protection, and idempotent Razorpay webhook billing.**
 
+
+<img width="1387" height="747" alt="image" src="https://github.com/user-attachments/assets/357ddd35-2258-4799-b285-015f0d7f53b0" />
+
 </div>
 
 ---
