@@ -36,17 +36,17 @@ services:
       - key: EMAIL_USE_TLS
         value: "True"
       - key: EMAIL_HOST_USER
-        sync: false
+        value: ""
       - key: EMAIL_HOST_PASSWORD
-        sync: false
+        value: ""
       - key: DEFAULT_FROM_EMAIL
         value: "Naxivo Technology <noreply@naxivotechnology.com>"
       - key: RAZORPAY_KEY_ID
-        sync: false
+        value: "rzp_test_placeholder"
       - key: RAZORPAY_KEY_SECRET
-        sync: false
+        value: "placeholder_secret"
       - key: RAZORPAY_WEBHOOK_SECRET
-        sync: false
+        value: "placeholder_webhook_secret"
       - key: RAZORPAY_LIVE_MODE
         value: "False"
 
