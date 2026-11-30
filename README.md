@@ -12,8 +12,25 @@
 
 **A production-hardened full-stack EdTech & Virtual Internship Platform featuring domain-based learning paths, project submissions, live classes, QR-verified certificates, zero-trust media protection, and idempotent Razorpay webhook billing.**
 
+## NAXIVO (USER) Screenshots
+<img width="1237" height="848" alt="Screenshot 2026-12-01 020938" src="https://github.com/user-attachments/assets/cdbea9f6-8e15-4101-8942-00c66f4f5dee" />
+<img width="851" height="862" alt="Screenshot 2026-12-01 021011" src="https://github.com/user-attachments/assets/283bb95e-0790-4c34-aa45-d64cd98ba18d" />
+<img width="1687" height="877" alt="Screenshot 2026-12-01 021040" src="https://github.com/user-attachments/assets/84fe2190-b194-4d06-ac16-7b402416ebea" />
+<img width="1383" height="848" alt="Screenshot 2026-12-01 021118" src="https://github.com/user-attachments/assets/420c3095-891c-4b30-8c4f-1d47c14ac466" />
+<img width="1168" height="867" alt="Screenshot 2026-12-01 021138" src="https://github.com/user-attachments/assets/74971a95-9e24-47eb-8eeb-ce106dd43ef1" />
+<img width="1387" height="747" alt="Screenshot 2026-12-01 021154" src="https://github.com/user-attachments/assets/df5d83f6-2918-4bf4-a0ed-0ca7024f6248" />
 
-<img width="1387" height="747" alt="image" src="https://github.com/user-attachments/assets/357ddd35-2258-4799-b285-015f0d7f53b0" />
+## NAXIVO (ADMIN) Screenshots
+<img width="1507" height="872" alt="Screenshot 2026-12-01 014620" src="https://github.com/user-attachments/assets/caa4a2c9-1663-4071-8300-4c34e5a20700" />
+<img width="687" height="872" alt="Screenshot 2026-12-01 014656" src="https://github.com/user-attachments/assets/8f78de3b-4bcd-48d6-a795-6cacf6eab101" />
+<img width="1105" height="858" alt="Screenshot 2026-12-01 014718" src="https://github.com/user-attachments/assets/b38557b1-e5d5-4de8-b72c-874f5980e222" />
+<img width="1150" height="862" alt="Screenshot 2026-12-01 014732" src="https://github.com/user-attachments/assets/5f846399-2dd8-48e9-8f2b-c4bf98527ba5" />
+<img width="1127" height="766" alt="Screenshot 2026-12-01 014749" src="https://github.com/user-attachments/assets/7f2d6b1f-95eb-4748-ad88-716167525ab0" />
+<img width="1170" height="501" alt="Screenshot 2026-12-01 014759" src="https://github.com/user-attachments/assets/8f705c42-db73-496a-82d7-03fe937ed80f" />
+<img width="1121" height="680" alt="Screenshot 2026-12-01 014808" src="https://github.com/user-attachments/assets/0dae0566-07c6-4de7-94b2-b24eeaf58914" />
+<img width="862" height="862" alt="Screenshot 2026-12-01 015401" src="https://github.com/user-attachments/assets/ed933908-3def-4628-a587-9b4e4a848718" />
+<img width="1162" height="865" alt="Screenshot 2026-12-01 014823" src="https://github.com/user-attachments/assets/612b6351-cf34-4fb8-8e52-d412d665d121" />
+
 
 </div>
 
