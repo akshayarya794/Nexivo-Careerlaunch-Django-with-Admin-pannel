@@ -1,4 +1,4 @@
-# CareerLaunch — Nexivo Technology EdTech & Virtual Internship Platform
+ # CareerLaunch — Nexivo Technology EdTech & Virtual Internship Platform
 
 <div align="center">
 
@@ -205,8 +205,7 @@ Username or Email:student@e2e.com
 Password: StudentPass123!
 
 2. Admin / Staff Demo Account (Superuser)
-  
-admin@e2e.com
+  admin@e2e.com
 Password: AdminPass123!
 ---
 
@@ -229,19 +228,3 @@ python manage.py check --deploy
 ```
 
 ---
-
-## 🔑 Environment Variables Reference
-
-| Variable | Required in Prod | Default | Description |
-|---|---|---|---|
-| `SECRET_KEY` | **Yes** | Dev key | Strong, unique 50+ character secret key |
-| `DEBUG` | **Yes** | `False` | Must be `False` in production |
-| `ALLOWED_HOSTS` | **Yes** | `127.0.0.1,localhost` | Comma-separated hostnames (e.g. `.onrender.com`) |
-| `CSRF_TRUSTED_ORIGINS` | **Yes** | `[]` | Trusted HTTPS origins (e.g. `https://*.onrender.com`) |
-| `DATABASE_URL` | **Yes** | `sqlite:///db.sqlite3` | PostgreSQL connection URI on Render |
-| `RAZORPAY_KEY_ID` | **Yes** | `""` | Razorpay API Key ID (`rzp_test_...` / `rzp_live_...`) |
-| `RAZORPAY_KEY_SECRET` | **Yes** | `""` | Razorpay API Key Secret |
-| `RAZORPAY_WEBHOOK_SECRET` | **Yes** | `""` | Razorpay Webhook HMAC-SHA256 Secret |
-| `RAZORPAY_LIVE_MODE` | No | `False` | Enables strict server-to-server payment fetch verification |
-| `USE_S3` | No | `False` | Enable AWS S3 / Cloudflare R2 for persistent media |
-| `EMAIL_HOST` / `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` | No | Console fallback | SMTP configuration (Brevo / SendGrid / SES) |
