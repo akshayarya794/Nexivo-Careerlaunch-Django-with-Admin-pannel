@@ -145,35 +145,6 @@ erDiagram
 
 ---
 
-## 🚀 Deploy on Render (Free Plan)
-
-This repository includes [`render.yaml`](render.yaml) and [`build.sh`](build.sh) pre-configured for **Render's Free Plan** (Web Service + Free PostgreSQL).
-
-### Option A: One-Click Blueprint Deployment (Recommended)
-1. Push this repository to your GitHub account.
-2. Log in to [Render](https://render.com) -> **New +** -> **Blueprint**.
-3. Connect your GitHub repository — Render automatically detects `render.yaml`.
-4. Fill in the prompted secret environment variables (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and optional SMTP credentials).
-5. Click **Apply** — Render provisions the PostgreSQL database, runs `./build.sh` (`pip install`, `collectstatic`, `migrate`), and starts Uvicorn.
-
-### Option B: Manual Web Service on Render Free Tier
-1. Create a **Free PostgreSQL** database on Render and copy its **Internal Database URL**.
-2. Create a **New Web Service** connected to your GitHub repo:
-   - **Runtime**: `Python 3`
-   - **Build Command**: `./build.sh`
-   - **Start Command**: `uvicorn careerlaunch_project.asgi:application --host 0.0.0.0 --port $PORT --workers 2`
-   - **Plan**: `Free`
-3. Add the required Environment Variables in Render:
-   - `SECRET_KEY`: *(generate a strong 50+ char random value)*
-   - `DEBUG`: `False`
-   - `ALLOWED_HOSTS`: `.onrender.com,localhost`
-   - `CSRF_TRUSTED_ORIGINS`: `https://*.onrender.com`
-   - `DATABASE_URL`: *(your Render PostgreSQL Internal URL)*
-   - `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET`
-   - `RAZORPAY_LIVE_MODE`: `False` *(switch to `True` only with live Razorpay keys)*
-
----
-
 ## 💻 Local Development Setup
 
 ### 1. Clone & Create Virtual Environment
