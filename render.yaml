@@ -2,11 +2,13 @@ services:
   - type: web
     name: careerlaunch-web
     runtime: python
-    buildCommand: "./build.sh"
-    startCommand: "uvicorn careerlaunch_project.asgi:application --host 0.0.0.0 --port $PORT --workers 2"
+    buildCommand: "bash build.sh"
+    startCommand: "uvicorn careerlaunch_project.asgi:application --host 0.0.0.0 --port $PORT --workers 1"
     plan: free
-    region: singapore
+    region: oregon
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
       - key: DEBUG
         value: "False"
       - key: SECRET_KEY
@@ -53,6 +55,7 @@ services:
 databases:
   - name: careerlaunch-db
     plan: free
-    region: singapore
+    region: oregon
     databaseName: careerlaunch
     user: careerlaunch
+    ipAllowList: []
