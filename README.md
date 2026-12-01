@@ -1,5 +1,4 @@
  # CareerLaunch — Nexivo Technology EdTech & Virtual Internship Platform
-
 <div align="center">
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -12,6 +11,7 @@
 
 **A production-hardened full-stack EdTech & Virtual Internship Platform featuring domain-based learning paths, project submissions, live classes, QR-verified certificates, zero-trust media protection, and idempotent Razorpay webhook billing.**
 
+User url: https://careerlaunch-web.onrender.com/  | Admin Url: https://careerlaunch-web.onrender.com/dashboard-admin/
 ## NAXIVO (USER) Screenshots
 <img width="1237" height="848" alt="Screenshot 2026-12-01 020938" src="https://github.com/user-attachments/assets/cdbea9f6-8e15-4101-8942-00c66f4f5dee" />
 <img width="851" height="862" alt="Screenshot 2026-12-01 021011" src="https://github.com/user-attachments/assets/283bb95e-0790-4c34-aa45-d64cd98ba18d" />
